@@ -1,0 +1,103 @@
+.top-nav {
+  display: none;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 56px;
+  padding: 0 64px;
+  background: var(--color-neutral-000);
+  border-bottom: 1px solid var(--border);
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-nav-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.top-nav-logo {
+  height: 48px;
+}
+
+.top-nav-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.top-nav-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.top-nav-link:hover {
+  color: var(--primary);
+}
+
+.top-nav-link.active {
+  color: var(--primary);
+  background: var(--color-primary-050);
+}
+
+.top-nav-user {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.avatar-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(30, 78, 140, 0.12);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* ---------- Dark mode adjustments ---------- */
+html[data-theme="dark"] .top-nav {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .top-nav-link.active {
+  background: var(--primary);
+  color: var(--color-neutral-000);
+}
+
+html[data-theme="dark"] .avatar-circle {
+  background: var(--primary-dark);
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 900px) {
+  .top-nav {
+    display: flex;
+  }
+}

@@ -184,8 +184,38 @@ function socialLogin(provider, name, email) {
   return wrap(user)
 }
 
-export function loginWithGoogle() {
-  return socialLogin('google', 'Usuario Google', 'usuario.google@ibero.edu.co')
+export async function loginWithGoogle(credential) {
+  const res = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`
+  )
+  if (!res.ok) throw new Error('Token de Google inválido')
+
+  const profile = await res.json()
+  const email = normalizeEmail(profile.email)
+
+  let user = findUserByEmail(email)
+  if (!user) {
+    user = {
+      id: makeId(),
+      name: profile.name,
+      email,
+      picture: profile.picture,
+      provider: 'google',
+      googleId: profile.sub,
+      createdAt: new Date().toISOString(),
+    }
+    const users = getUsers()
+    users.push(user)
+    saveUsers(users)
+  } else {
+    user.provider = 'google'
+    user.googleId = profile.sub
+    user.picture = profile.picture
+    user.name = profile.name
+  }
+
+  setSession(user)
+  return wrap(user)
 }
 
 export const signInWithGoogle = loginWithGoogle
@@ -194,7 +224,7 @@ export const loginGoogle = loginWithGoogle
 export const googleSignIn = loginWithGoogle
 
 export function loginWithApple() {
-  return socialLogin('apple', 'Usuario Apple', 'usuario.apple@ibero.edu.co')
+  return socialLogin('apple', 'Usuario Apple', 'usuario.apple@movicampus.com')
 }
 
 export const signInWithApple = loginWithApple

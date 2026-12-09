@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import './Dashboard.css'
 import './Search.css'
 import { getRoutes, getBuses, formatBusCount } from '../services/transit.js'
+import { getSession } from '../services/auth.js'
 import searchData from '../Data/search.json'
-import BottomNav from '../components/BottomNav.jsx'
 
 const routes = getRoutes()
 const buses = getBuses()
@@ -11,6 +11,8 @@ const stops = searchData.stops
 const CAMPUS = { lat: 4.6014, lon: -74.066 }
 
 export default function Routes({ screen, onNavigate }) {
+  const sessionUser = getSession()
+  const user = sessionUser || { name: 'Usuario', photo: null }
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [mapReady, setMapReady] = useState(false)
   const mapRef = useRef(null)
@@ -65,7 +67,7 @@ export default function Routes({ screen, onNavigate }) {
       if (routeLayerRef.current) { routeLayerRef.current.remove(); routeLayerRef.current = null }
       markersRef.current.forEach((m) => m.remove())
       markersRef.current = []
-      const color = selectedRoute.color || '#1E4E8C'
+      const color = selectedRoute.color || 'var(--color-primary-700)'
       routeStops.forEach((s, idx) => {
         const icon = L.divIcon({
           className: 'mc-map-marker',
@@ -73,7 +75,7 @@ export default function Routes({ screen, onNavigate }) {
           iconSize: [20, 20],
           iconAnchor: [10, 20],
         })
-        const m = L.marker([s.lat, s.lon], { icon, title: `${idx + 1}. ${s.name}` }).addTo(mapInstance.current).bindPopup(`${idx + 1}. ${s.name}`)
+        const m = L.marker([s.lat, s.lon], { icon }).addTo(mapInstance.current).bindPopup(`${idx + 1}. ${s.name}`)
         markersRef.current.push(m)
       })
       if (pts.length < 2) {
@@ -120,7 +122,7 @@ export default function Routes({ screen, onNavigate }) {
 
   return (
     <div className="dashboard-screen">
-      <header className="dash-header">
+        <header className="dash-header">
         <div className="greeting">
           <span className="greeting-sub">MoviCampus</span>
           <h1 className="greeting-title">Rutas disponibles</h1>
@@ -147,7 +149,7 @@ export default function Routes({ screen, onNavigate }) {
               }}
             >
               <div className="stop-icon active">
-                <i className="fa-solid fa-route" aria-hidden="true" />
+                <i className="fa-solid fa-route" />
               </div>
               <div className="stop-body">
                 <p className="stop-name">{r.name}</p>
@@ -173,7 +175,7 @@ export default function Routes({ screen, onNavigate }) {
             {selectedStops.map((stopName, idx) => (
               <div className="stop-card" key={`${stopName}-${idx}`}>
                 <div className={`stop-icon ${idx === 0 || idx === selectedStops.length - 1 ? 'active' : ''}`}>
-                  <i className={`fa-solid ${idx === 0 ? 'fa-location-dot' : idx === selectedStops.length - 1 ? 'fa-flag-checkered' : 'fa-circle'}`} aria-hidden="true" />
+                  <i className={`fa-solid ${idx === 0 ? 'fa-location-dot' : idx === selectedStops.length - 1 ? 'fa-flag-checkered' : 'fa-circle'}`} />
                 </div>
                 <div className="stop-body">
                   <p className="stop-name">{stopName}</p>
@@ -185,7 +187,7 @@ export default function Routes({ screen, onNavigate }) {
             ))}
           </div>
           <p className="stop-route" style={{ marginTop: 8 }}>
-            {selectedBuses.length === 1 ? 'Te sirve este bus:' : 'Te sirven estos buses:'}{' '}
+            Te sirven estos buses:{' '}
             {selectedBuses.length
               ? selectedBuses.map((b) => `${b.code} (en ${b.eta})`).join(', ')
               : 'sin buses disponibles'}
@@ -193,7 +195,6 @@ export default function Routes({ screen, onNavigate }) {
         </section>
       )}
 
-      <BottomNav screen={screen} onNavigate={onNavigate} />
       <div className="home-indicator" aria-hidden="true" />
     </div>
   )

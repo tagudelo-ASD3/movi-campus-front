@@ -39,15 +39,15 @@ export default function Register({ onNavigate }) {
           <svg className="hero-illustration" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#9EC5F5" />
-                <stop offset="100%" stopColor="#E8F0FA" />
+                <stop offset="0%" stopColor="var(--color-info-500)" />
+                <stop offset="100%" stopColor="var(--color-primary-050)" />
               </linearGradient>
             </defs>
             <rect width="360" height="210" fill="url(#sky)" />
           </svg>
           <div className="brand-card">
             <div className="brand-icon">
-              <i className="fa-solid fa-route" aria-hidden="true" />
+              <i className="fa-solid fa-route" />
             </div>
             <span className="brand-name">MoviCampus</span>
           </div>
@@ -61,7 +61,7 @@ export default function Register({ onNavigate }) {
             <div className="field">
               <label htmlFor="name">Nombre</label>
               <div className="input-wrap">
-                <i className="fa-regular fa-user input-icon" aria-hidden="true" />
+                <i className="fa-regular fa-user input-icon" />
                 <input
                   id="name"
                   type="text"
@@ -75,13 +75,13 @@ export default function Register({ onNavigate }) {
             </div>
 
             <div className="field">
-              <label htmlFor="email">Correo universitario</label>
+              <label htmlFor="email">Correo Universitario</label>
               <div className="input-wrap">
-                <i className="fa-regular fa-envelope input-icon" aria-hidden="true" />
+                <i className="fa-regular fa-envelope input-icon" />
                 <input
                   id="email"
                   type="email"
-                  placeholder="ejemplo@ibero.edu.co"
+                  placeholder="ejemplo@universidad.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -93,7 +93,7 @@ export default function Register({ onNavigate }) {
             <div className="field">
               <label htmlFor="password">Contraseña</label>
               <div className="input-wrap">
-                <i className="fa-solid fa-lock input-icon" aria-hidden="true" />
+                <i className="fa-solid fa-lock input-icon" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -109,7 +109,7 @@ export default function Register({ onNavigate }) {
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true" />
+                  <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} />
                 </button>
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function Register({ onNavigate }) {
             <div className="field">
               <label htmlFor="confirmPassword">Confirmar contraseña</label>
               <div className="input-wrap">
-                <i className="fa-solid fa-lock input-icon" aria-hidden="true" />
+                <i className="fa-solid fa-lock input-icon" />
                 <input
                   id="confirmPassword"
                   type={showPassword ? 'text' : 'password'}
@@ -146,7 +146,7 @@ export default function Register({ onNavigate }) {
                 if (onNavigate) onNavigate('login')
               }}
             >
-              Iniciar sesión
+              Iniciar Sesión
             </a>
           </p>
 
@@ -156,10 +156,10 @@ export default function Register({ onNavigate }) {
 
           <div className="social-row">
             <button type="button" className="btn-social" onClick={handleGoogle}>
-              <i className="fa-brands fa-google" aria-hidden="true" /> Google
+              <i className="fa-brands fa-google" /> Google
             </button>
             <button type="button" className="btn-social" onClick={handleApple}>
-              <i className="fa-brands fa-apple" aria-hidden="true" /> Apple
+              <i className="fa-brands fa-apple" /> Apple
             </button>
           </div>
         </main>
