@@ -88,6 +88,7 @@ export default function RouteMap({
     const stopsToShow = hasRouteStops ? routeStops : (hasSelectedRoute ? selectedRoute.stops.map((name) => stops.find((s) => s.name === name)).filter(Boolean) : [])
 
     stopsToShow.forEach((stop, idx) => {
+      if (stop.name === originStop?.name || stop.name === destStop?.name) return
       addMarker(stop.lat, stop.lon, STOP_ICON_OPTS(color, idx, stopsToShow.length), `${idx + 1}. ${stop.name}`)
       points.push([stop.lat, stop.lon])
     })
