@@ -199,8 +199,8 @@
 
 .register-error {
   color: var(--color-error-700);
-  background: var(--color-error-bg);
-  border: 1px solid var(--color-error-500);
+  background: var(--color-error-surface);
+  border: 1px solid var(--color-error-surface-border);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 13px;
@@ -333,4 +333,17 @@
   .home-indicator {
     display: none;
   }
+}
+
+html[data-theme="dark"] .register-error {
+  color: var(--color-error-surface-text);
+}
+
+html[data-theme="dark"] .slow-hint {
+  color: var(--color-primary-050);
+  background: var(--surface-soft);
+}
+
+html[data-theme="dark"] .register-text a {
+  color: var(--color-primary-050);
 }

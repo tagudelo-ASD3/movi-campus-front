@@ -178,3 +178,8 @@
     display: none;
   }
 }
+
+html[data-theme="dark"] .count-badge {
+  background: var(--color-primary-700);
+  color: var(--color-neutral-000);
+}

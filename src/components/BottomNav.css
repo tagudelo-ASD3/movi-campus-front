@@ -57,3 +57,7 @@
     border-top-color: var(--border);
   }
 }
+
+html[data-theme="dark"] .tab.active {
+  color: var(--color-primary-050);
+}

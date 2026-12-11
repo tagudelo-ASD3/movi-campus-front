@@ -439,3 +439,11 @@ html[data-theme="dark"] .stop-name {
 html[data-theme="dark"] .stop-route {
   color: var(--color-neutral-400);
 }
+
+.stop-card.selected {
+  background: var(--primary-soft);
+}
+
+html[data-theme="dark"] .stop-card.selected {
+  background: var(--surface-soft);
+}
