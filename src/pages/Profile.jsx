@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Profile.css'
-import { getSession, setSession, logout } from '../services/auth.js'
+import { getSession, logout } from '../services/auth.js'
+import { updateProfile, uploadPhoto, removePhoto } from '../services/profile.js'
+import { getNotificationPrefs, setNotificationPrefs } from '../services/notifications.js'
 import PhotoSelector from '../components/PhotoSelector.jsx'
 
 export default function Profile() {
   const navigate = useNavigate()
 
-  const sessionUser = getSession()
+  const [sessionUser, setSessionUser] = useState(() => getSession())
   const user = sessionUser || { name: '', email: '', photo: null, version: '1.1' }
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -18,7 +20,8 @@ export default function Profile() {
       return false
     }
   })
-  const [busNotifications, setBusNotifications] = useState(false)
+  const [notificationPrefs, setPrefs] = useState(null)
+  const busNotifications = !!notificationPrefs?.bus
 
   const [showEdit, setShowEdit] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -44,17 +47,38 @@ export default function Profile() {
 
   const hasChanges = form.name !== user.name || form.email !== user.email || form.photo !== user.photo
 
+  useEffect(() => {
+    getNotificationPrefs().then(setPrefs).catch(() => {})
+  }, [])
+
+  const toggleBusNotifications = async () => {
+    if (!notificationPrefs) return
+    const previous = notificationPrefs
+    const next = { ...notificationPrefs, bus: !notificationPrefs.bus }
+    setPrefs(next)
+    try {
+      setPrefs(await setNotificationPrefs(next))
+    } catch (err) {
+      setPrefs(previous)
+      setToast({ type: 'error', message: err?.message || 'No se pudo guardar la preferencia' })
+    }
+  }
+
   const saveProfile = async (e) => {
     e.preventDefault()
     setSaving(true)
     try {
-      await new Promise((res) => setTimeout(res, 450))
-      const updated = { ...user, name: form.name.trim() || user.name, email: form.email.trim() || user.email, photo: form.photo }
-      setSession(updated)
+      let updated = user
+      const name = form.name.trim() || user.name
+      const email = form.email.trim() || user.email
+      if (name !== user.name || email !== user.email) updated = await updateProfile({ name, email })
+      if (form.photo !== user.photo) updated = form.photo ? await uploadPhoto(form.photo) : await removePhoto()
+      setSessionUser(updated)
       setShowEdit(false)
       setToast({ type: 'success', message: 'Perfil actualizado correctamente' })
-    } catch {
-      setToast({ type: 'error', message: 'No se pudo guardar el perfil' })
+    } catch (err) {
+      setSessionUser(getSession())
+      setToast({ type: 'error', message: err?.message || 'No se pudo guardar el perfil' })
     } finally {
       setSaving(false)
     }
@@ -95,7 +119,8 @@ export default function Profile() {
               <span className="setting-label">Notificaciones de bus</span>
               <button
                 className={`toggle ${busNotifications ? 'on' : ''}`}
-                onClick={() => setBusNotifications((v) => !v)}
+                onClick={toggleBusNotifications}
+                disabled={!notificationPrefs}
                 aria-pressed={busNotifications}
               >
                 <span className="toggle-knob" />

@@ -1,93 +1,91 @@
-import routesData from '../Data/routes.json'
-import busesData from '../Data/buses.json'
-import searchData from '../Data/search.json'
+import { apiRequest } from './api.js'
 
-const routes = Array.isArray(routesData)
-  ? routesData
-  : (routesData && Array.isArray(routesData.routes) ? routesData.routes : [])
+let routes = []
+let stops = []
+let buses = []
 
-const buses = Array.isArray(busesData)
-  ? busesData
-  : (busesData && Array.isArray(busesData.buses) ? busesData.buses : [])
+function formatEta(minutes) {
+  return minutes == null ? 'sin dato' : `${minutes} min`
+}
 
-const stops = Array.isArray(searchData)
-  ? searchData
-  : (searchData && Array.isArray(searchData.stops) ? searchData.stops : [])
+export function buildTransit(apiRoutes, apiStops, apiBuses) {
+  const nextBuses = apiBuses.map((b) => ({
+    id: b.id,
+    code: b.code,
+    status: b.status,
+    route: b.route.name,
+    routeId: b.route.id,
+    eta: formatEta(b.eta_minutes),
+  }))
 
-// Normalize: a route owns its single bus (una ruta = un bus)
-for (const route of routes) {
-  const bus = buses.find((b) => {
-    if (b.route === route.name) return true
-    if (route.id != null && (b.routeId === route.id || b.route === route.id)) return true
-    return false
+  const nextRoutes = apiRoutes.map((r) => {
+    const bus = nextBuses.find((b) => b.routeId === r.id) || null
+    return {
+      id: r.id,
+      name: r.name,
+      color: r.color,
+      schedule: r.schedule,
+      stops: r.stops.map((s) => s.name),
+      bus,
+      busId: bus?.id ?? null,
+      busCode: bus?.code ?? null,
+    }
   })
-  if (bus) {
-    route.bus = bus
-    route.busId = bus.id
-    route.busCode = bus.code
-  }
+
+  const nextStops = apiStops.map((s) => {
+    const names = s.routes.map((r) => r.name)
+    return { id: s.id, name: s.name, lat: s.latitude, lon: s.longitude, routes: names, route: names[0] || '' }
+  })
+
+  return { routes: nextRoutes, stops: nextStops, buses: nextBuses }
 }
 
-// Normalize stops: a stop may belong to several routes (varias rutas pueden compartir paradas)
-for (const stop of stops) {
-  if (!Array.isArray(stop.routes)) {
-    stop.routes = stop.route ? [stop.route] : []
-  }
-  if (!stop.route && stop.routes.length) stop.route = stop.routes[0]
+export async function loadTransit() {
+  const [apiRoutes, apiStops, apiBuses] = await Promise.all([
+    apiRequest('/routes'),
+    apiRequest('/stops'),
+    apiRequest('/buses'),
+  ])
+  ;({ routes, stops, buses } = buildTransit(apiRoutes, apiStops, apiBuses))
 }
-
 
 export function getRoutes() {
   return routes
+}
+
+export function getStops() {
+  return stops
 }
 
 export function getBuses() {
   return buses
 }
 
-function getBusForRoute(route) {
-  const name = typeof route === 'string' ? route : (route && route.name)
-  const id = typeof route === 'object' && route ? route.id : null
-  const found = buses.find((b) => {
-    if (name && b.route === name) return true
-    if (id != null && (b.routeId === id || b.route === id)) return true
-    return false
-  })
-  return found || (route && route.bus) || null
+export function findStop(name) {
+  return stops.find((s) => s.name === name) || null
 }
 
-function getBusesForRoute(route) {
-  const bus = getBusForRoute(route)
-  return bus ? [bus] : []
-}
-
-
-function findRoutes(origin, dest) {
-  if (!origin || !dest) return []
-  return routes.filter((route) => {
-    const stops = Array.isArray(route.stops) ? route.stops : []
-    const i = stops.indexOf(origin)
-    const j = stops.indexOf(dest)
-    return i !== -1 && j !== -1 && i < j
-  })
+export async function planTrip(origin, dest, { signal } = {}) {
+  const from = findStop(origin)
+  const to = findStop(dest)
+  if (!from || !to || from.id === to.id) return []
+  const options = await apiRequest(`/trips/plan?origin_id=${from.id}&destination_id=${to.id}`, { signal })
+  return options
+    .map((option) => {
+      const route = routes.find((r) => r.id === option.route_id)
+      if (!route) return null
+      return { route, stopsCount: option.stops_count, buses: route.bus ? [route.bus] : [] }
+    })
+    .filter(Boolean)
 }
 
 export function routeStopsCount(route, origin, dest) {
-  const stops = (route && Array.isArray(route.stops)) ? route.stops : []
-  const i = stops.indexOf(origin)
-  const j = stops.indexOf(dest)
-  if (i === -1 || j === -1) return stops.length
+  const list = (route && Array.isArray(route.stops)) ? route.stops : []
+  const i = list.indexOf(origin)
+  const j = list.indexOf(dest)
+  if (i === -1 || j === -1) return list.length
   return j - i + 1
 }
-
-export function findJourney(origin, dest) {
-  return findRoutes(origin, dest).map((route) => ({
-    route,
-    stopsCount: routeStopsCount(route, origin, dest),
-    buses: getBusesForRoute(route),
-  }))
-}
-
 
 export function formatBusCount(count) {
   const n = Number.isFinite(count) ? count : (Number(count) || 0)
@@ -104,6 +102,6 @@ export function formatRoutePath(origin, dest, separator = ' → ') {
   return `${origin}${separator}${dest}`
 }
 
-export function formatStops(stops, separator = ' → ') {
-  return Array.isArray(stops) ? stops.join(separator) : String(stops ?? '')
+export function formatStops(list, separator = ' → ') {
+  return Array.isArray(list) ? list.join(separator) : String(list ?? '')
 }

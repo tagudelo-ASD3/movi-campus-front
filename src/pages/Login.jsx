@@ -47,8 +47,8 @@ export default function Login() {
     try {
       await loginWithApple()
       navigate('/dashboard', { replace: true })
-    } catch {
-      setError('No se pudo iniciar sesión con Apple')
+    } catch (err) {
+      setError(err?.message || 'No se pudo iniciar sesión con Apple')
     } finally {
       setLoading(false)
     }

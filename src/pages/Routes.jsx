@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react'
-import { getRoutes, getBuses, formatBusCount } from '../services/transit.js'
+import { getRoutes, getBuses, getStops, formatBusCount } from '../services/transit.js'
 import { getSession } from '../services/auth.js'
-import searchData from '../Data/search.json'
 import RouteMap from '../components/RouteMap.jsx'
-
-const routes = getRoutes()
-const buses = getBuses()
-const stops = searchData.stops
 
 export default function Routes() {
   getSession()
+  const routes = getRoutes()
+  const buses = getBuses()
+  const stops = getStops()
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [routeInfo, setRouteInfo] = useState(null)
   const [routeLoading, setRouteLoading] = useState(false)

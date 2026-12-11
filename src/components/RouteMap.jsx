@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLeafletMap } from '../hooks/useLeafletMap.js'
-import searchData from '../Data/search.json'
-
-const stops = searchData.stops
+import { getStops } from '../services/transit.js'
 
 const USER_ICON_OPTS = {
   className: 'mc-map-marker',
@@ -43,6 +41,7 @@ export default function RouteMap({
   onRouteError,
 }) {
   const mapRef = useRef(null)
+  const stops = getStops()
   const prevRouteStopsRef = useRef([])
   const prevSelectedRouteRef = useRef(null)
   const prevOriginRef = useRef(null)
