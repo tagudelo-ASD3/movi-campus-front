@@ -2,16 +2,16 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Dashboard.css'
 import dashboardData from '../Data/dashboard.json'
-import searchData from '../Data/search.json'
 import { getSession } from '../services/auth.js'
+import { getStops } from '../services/transit.js'
 import { getFavorites } from '../services/favorites.js'
 import FavCard from '../components/FavCard.jsx'
 
 const recents = dashboardData.recents
-const stops = searchData.stops
 
 export default function Dashboard() {
   const navigate = useNavigate()
+  const stops = getStops()
   const sessionUser = getSession()
   const user = sessionUser || { name: 'Usuario', photo: null }
   const [query, setQuery] = useState('')

@@ -1,17 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams, useLocation } from 'react-router-dom'
 import './Search.css'
-import searchData from '../Data/search.json'
-import { findJourney } from '../services/transit.js'
+import { getStops, planTrip } from '../services/transit.js'
 import { getSession } from '../services/auth.js'
 import RouteMap from '../components/RouteMap.jsx'
-
-const stops = searchData.stops
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   getSession()
+  const stops = getStops()
 
   const stateOrigin = location.state?.origin || ''
   const stateDest = location.state?.dest || ''
@@ -43,13 +41,10 @@ export default function Search() {
   const [routeLoading, setRouteLoading] = useState(false)
   const [routeError, setRouteError] = useState(null)
   const [userPos, setUserPos] = useState(null)
-  const [selectedRouteName, setSelectedRouteName] = useState(() => {
-    if (initialOrigin && initialDest) {
-      const routes = findJourney(initialOrigin, initialDest)
-      return routes[0]?.route?.name || null
-    }
-    return null
-  })
+  const [selectedRouteName, setSelectedRouteName] = useState(null)
+  const [matchingRoutes, setMatchingRoutes] = useState([])
+  const [planning, setPlanning] = useState(false)
+  const [planError, setPlanError] = useState(null)
   const [showFallback, setShowFallback] = useState(false)
   const fieldsRef = useRef(null)
 
@@ -99,7 +94,29 @@ export default function Search() {
     setActiveField(null)
   }
 
-  const matchingRoutes = findJourney(origin, dest)
+  useEffect(() => {
+    const controller = new AbortController()
+    setPlanError(null)
+    if (!origin || !dest || origin === dest) {
+      setMatchingRoutes([])
+      setPlanning(false)
+      return () => controller.abort()
+    }
+    setPlanning(true)
+    planTrip(origin, dest, { signal: controller.signal })
+      .then((journeys) => {
+        setMatchingRoutes(journeys)
+        setPlanning(false)
+      })
+      .catch((e) => {
+        if (e?.name === 'AbortError') return
+        setMatchingRoutes([])
+        setPlanError(e?.message || 'No se pudo consultar el planificador')
+        setPlanning(false)
+      })
+    return () => controller.abort()
+  }, [origin, dest])
+
   const sameStop = origin.trim() !== '' && dest.trim() !== '' && origin === dest
 
   const selectedJourney = (origin && dest && selectedRouteName)
@@ -243,6 +260,10 @@ export default function Search() {
               <h2 className="section-title">Rutas disponibles para tu viaje</h2>
               {sameStop ? (
                 <p className="search-empty">El origen y el destino no pueden ser la misma parada.</p>
+              ) : planning ? (
+                <p className="search-empty">Buscando rutas…</p>
+              ) : planError ? (
+                <p className="search-empty">{planError}</p>
               ) : matchingRoutes.length === 0 ? (
                 <p className="search-empty">No tenemos una ruta definida para este origen y destino.</p>
               ) : (

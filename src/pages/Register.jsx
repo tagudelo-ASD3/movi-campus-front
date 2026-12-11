@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Register.css'
+import { GoogleLogin } from '@react-oauth/google'
 import { register, loginWithGoogle, loginWithApple } from '../services/auth.js'
+import ErrorBoundary from '../components/ErrorBoundary.jsx'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -28,10 +30,10 @@ export default function Register() {
     }
   }
 
-  const handleGoogle = async () => {
+  const handleGoogle = async (credentialResponse) => {
     setLoading(true)
     try {
-      await loginWithGoogle()
+      await loginWithGoogle(credentialResponse.credential)
       navigate('/dashboard', { replace: true })
     } catch {
       setError('No se pudo registrar con Google')
@@ -45,8 +47,8 @@ export default function Register() {
     try {
       await loginWithApple()
       navigate('/dashboard', { replace: true })
-    } catch {
-      setError('No se pudo registrar con Apple')
+    } catch (err) {
+      setError(err?.message || 'No se pudo registrar con Apple')
     } finally {
       setLoading(false)
     }
@@ -186,9 +188,13 @@ export default function Register() {
           </div>
 
           <div className="social-row">
-            <button type="button" className="btn-social" onClick={handleGoogle} disabled={loading}>
-              <i className="fa-brands fa-google" /> Google
-            </button>
+            <ErrorBoundary>
+              <GoogleLogin
+                onSuccess={handleGoogle}
+                onError={() => setError('No se pudo registrar con Google')}
+                text="signup_with"
+              />
+            </ErrorBoundary>
             <button type="button" className="btn-social" onClick={handleApple} disabled={loading}>
               <i className="fa-brands fa-apple" /> Apple
             </button>

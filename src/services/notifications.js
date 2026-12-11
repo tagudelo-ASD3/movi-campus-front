@@ -1,75 +1,38 @@
-const PREFS_KEY = 'notificationPrefs'
-const NOTIFS_KEY = 'notifications'
+import { apiRequest } from './api.js'
 
-const defaultPrefs = {
-  bus: true,
-  serviceChanges: true,
-  favorites: true,
-  stops: true,
-  operational: false,
-}
-
-export function getNotificationPrefs() {
-  try {
-    const stored = localStorage.getItem(PREFS_KEY)
-    if (stored) return { ...defaultPrefs, ...JSON.parse(stored) }
-  } catch {}
-  return { ...defaultPrefs }
-}
-
-export function setNotificationPrefs(prefs) {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)) } catch {}
-}
-
-export function getNotifications() {
-  try {
-    const stored = localStorage.getItem(NOTIFS_KEY)
-    if (stored) {
-      const parsed = JSON.parse(stored)
-      return Array.isArray(parsed) ? parsed : []
-    }
-  } catch {}
-  return []
-}
-
-function addNotification(notification) {
-  const prefs = getNotificationPrefs()
-  const type = notification.type || 'system'
-  const allowed = {
-    service: prefs.serviceChanges,
-    favorite: prefs.favorites,
-    stop: prefs.stops,
-    operational: prefs.operational,
-    system: true,
+function fromApi(prefs) {
+  return {
     bus: prefs.bus,
+    serviceChanges: prefs.service_changes,
+    favorites: prefs.favorites,
+    stops: prefs.stops,
+    operational: prefs.operational,
   }
-  if (allowed[type] === false) return null
-  const list = getNotifications()
-  const item = {
-    id: Date.now() + Math.random(),
-    type,
-    title: notification.title || 'Notificación',
-    message: notification.message || '',
-    time: new Date().toISOString(),
-    read: false,
-  }
-  const next = [item, ...list].slice(0, 30)
-  try { localStorage.setItem(NOTIFS_KEY, JSON.stringify(next)) } catch {}
-  return item
 }
 
-export function markAllNotificationsRead() {
-  const list = getNotifications().map((n) => ({ ...n, read: true }))
-  try { localStorage.setItem(NOTIFS_KEY, JSON.stringify(list)) } catch {}
+function toApi(prefs) {
+  return {
+    bus: prefs.bus,
+    service_changes: prefs.serviceChanges,
+    favorites: prefs.favorites,
+    stops: prefs.stops,
+    operational: prefs.operational,
+  }
 }
 
-export function seedNotifications() {
-  if (getNotifications().length > 0) return
-  const samples = [
-    { type: 'service', title: 'Cambio de servicio', message: 'La Ruta Campus Norte presenta un desvío temporal por mantenimiento.' },
-    { type: 'favorite', title: 'Ruta favorita', message: 'Tu ruta favorita "Parada Biblioteca Principal → Parada Fac. Ingeniería" tiene un bus disponible.' },
-    { type: 'stop', title: 'Parada cercana', message: 'Estás cerca de Parada Comedor. Tu parada de bajada es la siguiente.' },
-    { type: 'operational', title: 'Aviso operativo', message: 'Reporte de incidencia en Parada Gimnasio. Se recomienda usar ruta alterna.' },
-  ]
-  samples.forEach((s) => addNotification(s))
+export async function getNotificationPrefs() {
+  return fromApi(await apiRequest('/notifications/preferences', { auth: true }))
+}
+
+export async function setNotificationPrefs(prefs) {
+  return fromApi(await apiRequest('/notifications/preferences', { method: 'PUT', auth: true, body: toApi(prefs) }))
+}
+
+export async function getNotifications() {
+  const list = await apiRequest('/notifications', { auth: true })
+  return list.map((n) => ({ id: n.id, type: n.type, title: n.title, message: n.message, read: n.read, time: n.created_at }))
+}
+
+export async function markAllNotificationsRead() {
+  await apiRequest('/notifications/read-all', { method: 'POST', auth: true })
 }
