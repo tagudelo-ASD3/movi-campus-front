@@ -1,29 +1,55 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Dashboard.css'
 import dashboardData from '../Data/dashboard.json'
 import searchData from '../Data/search.json'
-import favoritesData from '../Data/favorites.json'
 import { getSession } from '../services/auth.js'
+import { getFavorites } from '../services/favorites.js'
 import FavCard from '../components/FavCard.jsx'
-import routeIcon from '../assets/icons/nav-route.svg'
 
-const favorites = favoritesData
 const recents = dashboardData.recents
 const stops = searchData.stops
 
-export default function Dashboard({ screen, onNavigate }) {
+export default function Dashboard() {
+  const navigate = useNavigate()
   const sessionUser = getSession()
   const user = sessionUser || { name: 'Usuario', photo: null }
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
+  const [favorites, setFavorites] = useState(() => getFavorites())
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setFavorites(getFavorites())
+    }
+    window.addEventListener('storage', handleStorageChange)
+    window.addEventListener('favorites-updated', handleStorageChange)
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('favorites-updated', handleStorageChange)
+    }
+  }, [])
 
   const suggestions = query.trim()
     ? stops.filter((s) => `${s.name} ${(s.routes || [s.route]).join(' ')}`.toLowerCase().includes(query.toLowerCase()))
     : []
 
+  const handleSearchNavigate = (origin, dest) => {
+    navigate('/search', { state: { origin, dest }, replace: true })
+  }
+
+  const handleFavoritesNavigate = (e) => {
+    e.preventDefault()
+    navigate('/favorites')
+  }
+
+  const handleRecentClick = (origin, dest) => {
+    navigate('/search', { state: { origin, dest }, replace: true })
+  }
+
   return (
     <div className="dashboard-screen">
-        <header className="dash-header">
+      <header className="dash-header">
         <div className="greeting">
           <span className="greeting-sub">¡Hola, {user.name}!</span>
           <h1 className="greeting-title">¿A dónde vas hoy?</h1>
@@ -59,7 +85,7 @@ export default function Dashboard({ screen, onNavigate }) {
                   onMouseDown={() => {
                     setQuery(s.name)
                     setOpen(false)
-                    onNavigate?.('search', s.name)
+                    handleSearchNavigate(s.name, '')
                   }}
                 >
                   <i className="fa-solid fa-location-dot" />
@@ -85,17 +111,14 @@ export default function Dashboard({ screen, onNavigate }) {
             <a
               href="#ver-todo"
               className="see-all"
-              onClick={(e) => {
-                e.preventDefault()
-                onNavigate?.('favorites')
-              }}
+              onClick={handleFavoritesNavigate}
             >
               Ver todo
             </a>
           </div>
           <div className="fav-scroll">
             {favorites.map((f) => (
-              <FavCard key={f.id} f={f} onNavigate={onNavigate} />
+              <FavCard key={f.id} f={f} onNavigate={handleSearchNavigate} />
             ))}
           </div>
         </section>
@@ -110,12 +133,10 @@ export default function Dashboard({ screen, onNavigate }) {
                 className="recent-card"
                 key={r.id}
                 style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  onNavigate?.('search', { origin: r.origin || '', dest: r.dest || '' })
-                }}
+                onClick={() => handleRecentClick(r.origin || '', r.dest || '')}
               >
                 <div className="recent-icon">
-                  <img src={routeIcon} alt="Ruta" />
+                  <i className="fa-solid fa-route" />
                 </div>
                 <div className="recent-body">
                   <div className="recent-route">

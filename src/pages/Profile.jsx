@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Profile.css'
 import { getSession, setSession, logout } from '../services/auth.js'
 import PhotoSelector from '../components/PhotoSelector.jsx'
 
-export default function Profile({ screen, onNavigate }) {
+export default function Profile() {
+  const navigate = useNavigate()
 
   const sessionUser = getSession()
   const user = sessionUser || { name: '', email: '', photo: null, version: '1.1' }
@@ -130,7 +132,7 @@ export default function Profile({ screen, onNavigate }) {
           </div>
         </section>
 
-        <button className="logout-btn" onClick={() => { logout(); onNavigate?.('login') }}>Cerrar sesión</button>
+        <button className="logout-btn" onClick={() => { logout(); navigate('/login', { replace: true }) }}>Cerrar sesión</button>
       </div>
 
 {showEdit && (

@@ -1,16 +1,15 @@
 .top-nav {
-  display: none;
   position: sticky;
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
   height: 56px;
-  padding: 0 64px;
+  padding: 0 clamp(16px, 4vw, 64px);
   background: var(--color-neutral-000);
   border-bottom: 1px solid var(--border);
   z-index: 50;
-  display: flex;
+  display: none;
   justify-content: space-between;
   align-items: center;
 }
@@ -95,7 +94,7 @@ html[data-theme="dark"] .avatar-circle {
   background: var(--primary-dark);
 }
 
-/* ---------- Desktop ---------- */
+/* ---------- Tablet & Desktop ---------- */
 @media (min-width: 900px) {
   .top-nav {
     display: flex;

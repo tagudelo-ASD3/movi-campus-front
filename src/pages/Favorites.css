@@ -3,8 +3,20 @@
   background: var(--bg);
   padding: 20px 20px 96px;
   position: relative;
-  max-width: 420px;
+  max-width: 100%;
   margin: 0 auto;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.2);
+  pointer-events: none;
 }
 
 .fav-header {
@@ -148,74 +160,21 @@
   flex-shrink: 0;
 }
 
-.tab-bar {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 420px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-around;
-  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-  z-index: 1100;
-}
-
-.tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 11px;
-  padding: 6px 0;
-  transition: color 0.2s;
-}
-
-.tab i {
-  font-size: 18px;
-}
-
-.tab.active {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.home-indicator {
-  position: absolute;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.2);
-  pointer-events: none;
-}
-
-/* ---------- Desktop adaptation ---------- */
-@media (min-width: 900px) {
+/* ---------- Tablet & Desktop adaptation ---------- */
+@media (min-width: 600px) {
   .fav-screen {
     width: 100%;
     max-width: 100%;
-    padding: 40px 64px 96px;
-  }
-
-  .tab-bar {
-    width: 100%;
-    max-width: 100%;
-    left: 0;
-    transform: none;
+    padding: 40px clamp(16px, 4vw, 64px) 96px;
   }
 
   .fav-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
+  }
+
+  .home-indicator {
+    display: none;
   }
 }

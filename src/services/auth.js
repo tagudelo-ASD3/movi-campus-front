@@ -32,22 +32,38 @@ export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim())
 }
 
-export function validateEmail(email) { return isValidEmail(email) }
-
 export function isValidPassword(password) {
   return typeof password === 'string' && password.length >= 6
 }
-
-export function validatePassword(password) { return isValidPassword(password) }
 
 function normalizeEmail(email) { return String(email || '').trim().toLowerCase() }
 
 function makeId() { return `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}` }
 
+function makeSalt() {
+  const array = new Uint8Array(16)
+  crypto.getRandomValues(array)
+  return Array.from(array, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function hashPassword(password, salt) {
+  const encoder = new TextEncoder()
+  const data = encoder.encode(password + salt)
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function verifyPassword(password, salt, hash) {
+  const computedHash = await hashPassword(password, salt)
+  return computedHash === hash
+}
+
 function publicUser(user) {
   if (!user) return null
   const result = { ...user }
   delete result.password
+  delete result.salt
   return result
 }
 
@@ -66,8 +82,6 @@ export function findUserByEmail(email) {
   return getUsers().find((u) => normalizeEmail(u && u.email) === target) || null
 }
 
-export function getUserByEmail(email) { return findUserByEmail(email) }
-
 export function setSession(user) {
   write(SESSION_KEY, publicUser(user))
   return user
@@ -75,17 +89,7 @@ export function setSession(user) {
 
 export function getSession() { return read(SESSION_KEY, null) }
 
-export function getSessionUser() { return getSession() }
-
-export function getCurrentUser() { return getSession() }
-
-export function getUser() { return getSession() }
-
-export function currentUser() { return getSession() }
-
 export function isAuthenticated() { return !!getSession() }
-
-export function isLoggedIn() { return isAuthenticated() }
 
 function wrap(user) {
   const result = publicUser(user)
@@ -97,7 +101,7 @@ function wrap(user) {
   return result
 }
 
-export function register(input) {
+export async function register(input) {
   let data = input || {}
   if (typeof input === 'string') data = { email: input }
   const { name, email, password, confirmPassword, ...rest } = data
@@ -115,11 +119,15 @@ export function register(input) {
     throw err
   }
 
+  const salt = makeSalt()
+  const passwordHash = await hashPassword(password, salt)
+
   const user = {
     id: makeId(),
     name: String(name).trim(),
     email: normalizeEmail(email),
-    password: String(password),
+    password: passwordHash,
+    salt,
     provider: 'email',
     createdAt: new Date().toISOString(),
     ...rest,
@@ -131,14 +139,8 @@ export function register(input) {
   setSession(user)
   return wrap(user)
 }
-export const registerUser = register
-export const signUp = register
-export const signup = register
-export const createAccount = register
-export const createUser = register
-export const registerAccount = register
 
-export function login(a, b) {
+export async function login(a, b) {
   let email, password
   if (a && typeof a === 'object') {
     email = a.email
@@ -149,19 +151,22 @@ export function login(a, b) {
   }
 
   const user = findUserByEmail(email)
-  if (!user || user.password !== String(password || '')) {
+  if (!user || !user.salt || !user.password) {
     const err = new Error('Credenciales invalidas')
     err.errors = { credentials: 'Correo o contrasena incorrectos' }
     throw err
   }
+
+  const valid = await verifyPassword(password, user.salt, user.password)
+  if (!valid) {
+    const err = new Error('Credenciales invalidas')
+    err.errors = { credentials: 'Correo o contrasena incorrectos' }
+    throw err
+  }
+
   setSession(user)
   return wrap(user)
 }
-
-export const loginUser = login
-export const signIn = login
-export const signin = login
-export const authenticate = login
 
 function socialLogin(provider, name, email) {
   let user = findUserByEmail(email)
@@ -171,6 +176,7 @@ function socialLogin(provider, name, email) {
       name,
       email: normalizeEmail(email),
       password: '',
+      salt: '',
       provider,
       createdAt: new Date().toISOString(),
     }
@@ -218,36 +224,47 @@ export async function loginWithGoogle(credential) {
   return wrap(user)
 }
 
-export const signInWithGoogle = loginWithGoogle
-export const googleLogin = loginWithGoogle
-export const loginGoogle = loginWithGoogle
-export const googleSignIn = loginWithGoogle
-
 export function loginWithApple() {
   return socialLogin('apple', 'Usuario Apple', 'usuario.apple@movicampus.com')
 }
 
-export const signInWithApple = loginWithApple
-export const appleLogin = loginWithApple
-export const loginApple = loginWithApple
-export const appleSignIn = loginWithApple
+export async function ensureDemoUser() {
+  const email = 'test@movicampus.com'
+  if (findUserByEmail(email)) return
+  const salt = makeSalt()
+  const passwordHash = await hashPassword('123456', salt)
+  const user = {
+    id: makeId(),
+    name: 'Usuario Demo',
+    email: normalizeEmail(email),
+    password: passwordHash,
+    salt,
+    provider: 'email',
+    createdAt: new Date().toISOString(),
+  }
+  const users = getUsers()
+  users.push(user)
+  saveUsers(users)
+}
 
 export function logout() {
   remove(SESSION_KEY)
   return true
 }
 
-export const signOut = logout
-export const signout = logout
-
 export default {
-  isValidEmail, validateEmail, isValidPassword, validatePassword,
-  getUsers, saveUsers, findUserByEmail, getUserByEmail,
-  setSession, getSession, getSessionUser, getCurrentUser, getUser, currentUser,
-  isAuthenticated, isLoggedIn,
-  register, registerUser, signUp, signup, createAccount, createUser, registerAccount,
-  login, loginUser, signIn, signin, authenticate,
-  loginWithGoogle, signInWithGoogle, googleLogin, loginGoogle, googleSignIn,
-  loginWithApple, signInWithApple, appleLogin, loginApple, appleSignIn,
-  logout, signOut, signout,
+  isValidEmail,
+  isValidPassword,
+  getUsers,
+  saveUsers,
+  findUserByEmail,
+  setSession,
+  getSession,
+  isAuthenticated,
+  register,
+  login,
+  loginWithGoogle,
+  loginWithApple,
+  logout,
+  ensureDemoUser,
 }

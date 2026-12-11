@@ -3,7 +3,7 @@
   background: var(--bg);
   padding: 20px 20px 96px;
   position: relative;
-  max-width: 420px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -253,9 +253,17 @@
   flex-shrink: 0;
 }
 
-.recent-icon img {
-  width: 22px;
-  height: 22px;
+.recent-icon i {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+html[data-theme="dark"] .recent-icon {
+  background: var(--color-primary-500);
+}
+
+html[data-theme="dark"] .recent-icon i {
+  color: var(--color-neutral-000);
 }
 
 .recent-body {
@@ -290,12 +298,12 @@
   text-overflow: ellipsis;
 }
 
-/* ---------- Desktop adaptation ---------- */
-@media (min-width: 900px) {
+/* ---------- Tablet & Desktop adaptation ---------- */
+@media (min-width: 600px) {
   .dashboard-screen {
     width: 100%;
     max-width: 100%;
-    padding: 40px 64px 96px;
+    padding: 40px clamp(16px, 4vw, 64px) 96px;
   }
 
   .sections {
@@ -327,4 +335,7 @@
     gap: 12px;
   }
 
+  .home-indicator {
+    display: none;
+  }
 }

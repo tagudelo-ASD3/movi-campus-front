@@ -1,18 +1,57 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Login.css'
 import logo from '../assets/images/Logo.svg'
-import { loginWithGoogle, loginWithApple } from '../services/auth.js'
+import { login, loginWithGoogle, loginWithApple } from '../services/auth.js'
 import { GoogleLogin } from '@react-oauth/google'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 
-export default function Login({ onNavigate }) {
+export default function Login() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (onNavigate) onNavigate('dashboard')
+    setError('')
+    setLoading(true)
+    try {
+      await login({ email, password })
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      const msg = err?.errors?.credentials || err?.message || 'No se pudo iniciar sesión'
+      setError(msg)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setLoading(true)
+    try {
+      await loginWithGoogle(credentialResponse.credential)
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      console.error('Error iniciando sesión con Google:', err)
+      setError('No se pudo iniciar sesión con Google')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleAppleLogin = async () => {
+    setLoading(true)
+    try {
+      await loginWithApple()
+      navigate('/dashboard', { replace: true })
+    } catch {
+      setError('No se pudo iniciar sesión con Apple')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -38,6 +77,7 @@ export default function Login({ onNavigate }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -53,20 +93,30 @@ export default function Login({ onNavigate }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
+                  disabled={loading}
                 />
                 <button
                   type="button"
                   className="eye-btn"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  disabled={loading}
                 >
                   <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} />
                 </button>
               </div>
             </div>
 
-            <button type="submit" className="btn-primary">
-              Iniciar sesión
+            {error && <p className="register-error" role="alert">{error}</p>}
+
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? (
+                <>
+                  <i className="fa-solid fa-spinner fa-spin" /> Iniciando sesión...
+                </>
+              ) : (
+                'Iniciar sesión'
+              )}
             </button>
           </form>
 
@@ -76,7 +126,7 @@ export default function Login({ onNavigate }) {
               href="#registro"
               onClick={(e) => {
                 e.preventDefault()
-                if (onNavigate) onNavigate('register')
+                navigate('/register')
               }}
             >
               Regístrase
@@ -87,26 +137,23 @@ export default function Login({ onNavigate }) {
             <span>o continuar con</span>
           </div>
 
-<div className="social-row">
+          <div className="social-row">
             <ErrorBoundary>
               <GoogleLogin
                 clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
-                onSuccess={(credentialResponse) => {
-                  loginWithGoogle(credentialResponse.credential)
-                    .then(() => {
-                      if (onNavigate) onNavigate('dashboard')
-                    })
-                    .catch((err) => {
-                      console.error('Error iniciando sesión con Google:', err)
-                      alert('No se pudo iniciar sesión con Google')
-                    })
-                }}
+                onSuccess={handleGoogleSuccess}
                 onError={() => {
                   console.error('El usuario canceló el inicio de sesión con Google')
                 }}
+                disabled={loading}
               />
             </ErrorBoundary>
-            <button type="button" className="btn-social" onClick={() => { try { loginWithApple() } catch {} if (onNavigate) onNavigate('dashboard') }}>
+            <button
+              type="button"
+              className="btn-social"
+              onClick={handleAppleLogin}
+              disabled={loading}
+            >
               <i className="fa-brands fa-apple" /> Apple
             </button>
           </div>

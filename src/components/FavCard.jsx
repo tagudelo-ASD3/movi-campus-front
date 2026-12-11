@@ -2,12 +2,21 @@ import './FavCard.css'
 import heartIcon from '../assets/icons/heart.svg'
 import downArrowIcon from '../assets/icons/down-arrow.svg'
 
-export default function FavCard({ f, onNavigate }) {
+export default function FavCard({ f, onNavigate, onRemove }) {
+  const handleClick = () => {
+    onNavigate?.(f.origin, f.dest)
+  }
+
+  const handleRemove = (e) => {
+    e.stopPropagation()
+    onRemove?.(f.id)
+  }
+
   return (
     <article
       className="fav-card"
       style={{ cursor: 'pointer' }}
-      onClick={() => onNavigate?.('search', { origin: f.origin, dest: f.dest })}
+      onClick={handleClick}
     >
       <div className="card-header">
         <div className="distance-badge">
@@ -17,7 +26,7 @@ export default function FavCard({ f, onNavigate }) {
         <button
           className="heart-btn"
           aria-label="Quitar de favoritos"
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleRemove}
         >
           <img src={heartIcon} alt="Favorito" className="heart-icon" />
         </button>
