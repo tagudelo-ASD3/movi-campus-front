@@ -73,7 +73,7 @@ export default function Search() {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => setShowFallback(true), 2000)
+    const t = setTimeout(() => setShowFallback(!window.L), 2000)
     return () => clearTimeout(t)
   }, [])
 

@@ -60,6 +60,11 @@ export function useLeafletMap(mapRef) {
     markersRef.current = []
   }, [])
 
+  const clearMarkers = useCallback(() => {
+    markersRef.current.forEach((m) => m.remove())
+    markersRef.current = []
+  }, [])
+
   const addMarker = useCallback((lat, lon, iconOptions, popupContent) => {
     if (!mapInstance.current || !window.L) return null
     const L = window.L
@@ -133,6 +138,7 @@ export function useLeafletMap(mapRef) {
     mapError,
     mapInstance: mapInstance.current,
     clearMap,
+    clearMarkers,
     addMarker,
     fitBounds,
     drawRoute,

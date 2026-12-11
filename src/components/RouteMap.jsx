@@ -55,14 +55,14 @@ export default function RouteMap({
     addMarker,
     fitBounds,
     drawRouteFromStops,
-    clearMap,
+    clearMarkers,
     cancelled,
   } = useLeafletMap(mapRef)
 
   useEffect(() => {
     if (!mapReady || cancelled.current) return
 
-    clearMap()
+    clearMarkers()
 
     const points = []
     const color = selectedRoute?.color || routeColor
@@ -97,7 +97,7 @@ export default function RouteMap({
     } else if (points.length > 1) {
       fitBounds(points)
     }
-  }, [mapReady, userPos, originStop, destStop, routeStops, selectedRoute, routeColor, addMarker, fitBounds, clearMap, cancelled, mapInstance])
+  }, [mapReady, userPos, originStop, destStop, routeStops, selectedRoute, routeColor, addMarker, fitBounds, clearMarkers, cancelled, mapInstance])
 
   useEffect(() => {
     if (!mapReady || cancelled.current) return
