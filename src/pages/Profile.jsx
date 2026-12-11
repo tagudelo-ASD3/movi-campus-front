@@ -1,17 +1,14 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Profile.css'
-import profileData from '../Data/profile.json'
-import { loadProfile, saveProfile as persistProfile } from '../services/profile.js'
+import { getSession, setSession, logout } from '../services/auth.js'
 import PhotoSelector from '../components/PhotoSelector.jsx'
-import { getNotificationPrefs, setNotificationPrefs } from '../services/notifications.js'
-import BottomNav from '../components/BottomNav.jsx'
 
-export default function Profile({ screen, onNavigate }) {
+export default function Profile() {
+  const navigate = useNavigate()
 
-  const [profile, setProfile] = useState(() => loadProfile(profileData.user))
-
-  const user = profile
-  const [prefs, setPrefs] = useState(() => getNotificationPrefs())
+  const sessionUser = getSession()
+  const user = sessionUser || { name: '', email: '', photo: null, version: '1.1' }
   const [darkMode, setDarkMode] = useState(() => {
     try {
       const stored = localStorage.getItem('theme')
@@ -21,10 +18,8 @@ export default function Profile({ screen, onNavigate }) {
       return false
     }
   })
+  const [busNotifications, setBusNotifications] = useState(false)
 
-  useEffect(() => {
-    setNotificationPrefs(prefs)
-  }, [prefs])
   const [showEdit, setShowEdit] = useState(false)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState(null)
@@ -55,8 +50,7 @@ export default function Profile({ screen, onNavigate }) {
     try {
       await new Promise((res) => setTimeout(res, 450))
       const updated = { ...user, name: form.name.trim() || user.name, email: form.email.trim() || user.email, photo: form.photo }
-      setProfile(updated)
-      persistProfile(updated)
+      setSession(updated)
       setShowEdit(false)
       setToast({ type: 'success', message: 'Perfil actualizado correctamente' })
     } catch {
@@ -74,10 +68,14 @@ export default function Profile({ screen, onNavigate }) {
 
   return (
     <div className="profile-screen">
-      <header className="profile-header">
+        <header className="profile-header">
         <div className="avatar">
-          {user.photo ? (
-            <img src={user.photo} alt="Foto de perfil" className="avatar-img" />
+          {user.photo || user.picture ? (
+            <img
+              src={user.photo || user.picture}
+              alt="Foto de perfil"
+              className="avatar-img"
+            />
           ) : (
             <i className="fa-solid fa-user" />
           )}
@@ -94,16 +92,15 @@ export default function Profile({ screen, onNavigate }) {
           <h2 className="section-title">Ajustes de la aplicación</h2>
           <div className="settings-card">
             <div className="setting-row">
-              <span className="setting-label">Notificaciones</span>
+              <span className="setting-label">Notificaciones de bus</span>
               <button
-                className={`toggle ${prefs.bus ? 'on' : ''}`}
-                onClick={() => setPrefs((p) => ({ ...p, bus: !p.bus }))}
-                aria-pressed={prefs.bus}
+                className={`toggle ${busNotifications ? 'on' : ''}`}
+                onClick={() => setBusNotifications((v) => !v)}
+                aria-pressed={busNotifications}
               >
                 <span className="toggle-knob" />
               </button>
             </div>
-
             <div className="setting-row">
               <span className="setting-label">Modo oscuro</span>
               <button
@@ -121,10 +118,8 @@ export default function Profile({ screen, onNavigate }) {
           <h2 className="section-title">Sobre MoviCampus</h2>
           <div className="info-card">
             <button className="info-row">
-              <span className="info-label">Versión de la aplicación</span>
-              <span className="info-value">
-                {user.version} <i className="fa-solid fa-chevron-right" />
-              </span>
+              <span className="info-label">Versión</span>
+              <span className="info-value">1.1</span>
             </button>
             <button className="info-row">
               <span className="info-label">Términos y condiciones</span>
@@ -137,7 +132,7 @@ export default function Profile({ screen, onNavigate }) {
           </div>
         </section>
 
-        <button className="logout-btn" onClick={() => onNavigate?.('login')}>Cerrar Sesión</button>
+        <button className="logout-btn" onClick={() => { logout(); navigate('/login', { replace: true }) }}>Cerrar sesión</button>
       </div>
 
 {showEdit && (
@@ -195,8 +190,6 @@ export default function Profile({ screen, onNavigate }) {
           {toast.message}
         </div>
       )}
-
-      <BottomNav screen={screen} onNavigate={onNavigate} />
 
       <div className="home-indicator" aria-hidden="true" />
     </div>

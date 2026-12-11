@@ -1,35 +1,55 @@
 import { useState } from 'react'
-import './Login.css'
+import { useNavigate } from 'react-router-dom'
+import './Register.css'
 import { register, loginWithGoogle, loginWithApple } from '../services/auth.js'
 
-export default function Register({ onNavigate }) {
+export default function Register() {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setLoading(true)
     try {
-      register({ name, email, password, confirmPassword })
-      if (onNavigate) onNavigate('dashboard')
+      await register({ name, email, password, confirmPassword })
+      navigate('/dashboard', { replace: true })
     } catch (err) {
-      const msg = err && err.errors ? Object.values(err.errors)[0] : (err && err.message) || 'No se pudo registrar'
+      const msg = err?.errors ? Object.values(err.errors)[0] : err?.message || 'No se pudo registrar'
       setError(msg)
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleGoogle = () => {
-    try { loginWithGoogle() } catch {}
-    if (onNavigate) onNavigate('dashboard')
+  const handleGoogle = async () => {
+    setLoading(true)
+    try {
+      await loginWithGoogle()
+      navigate('/dashboard', { replace: true })
+    } catch {
+      setError('No se pudo registrar con Google')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleApple = () => {
-    try { loginWithApple() } catch {}
-    if (onNavigate) onNavigate('dashboard')
+  const handleApple = async () => {
+    setLoading(true)
+    try {
+      await loginWithApple()
+      navigate('/dashboard', { replace: true })
+    } catch {
+      setError('No se pudo registrar con Apple')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -39,8 +59,8 @@ export default function Register({ onNavigate }) {
           <svg className="hero-illustration" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#9EC5F5" />
-                <stop offset="100%" stopColor="#E8F0FA" />
+                <stop offset="0%" stopColor="var(--color-info-500)" />
+                <stop offset="100%" stopColor="var(--color-primary-050)" />
               </linearGradient>
             </defs>
             <rect width="360" height="210" fill="url(#sky)" />
@@ -70,6 +90,7 @@ export default function Register({ onNavigate }) {
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -86,6 +107,7 @@ export default function Register({ onNavigate }) {
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -102,12 +124,14 @@ export default function Register({ onNavigate }) {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
                   required
+                  disabled={loading}
                 />
                 <button
                   type="button"
                   className="eye-btn"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  disabled={loading}
                 >
                   <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} />
                 </button>
@@ -126,14 +150,21 @@ export default function Register({ onNavigate }) {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
 
             {error && <p className="register-error" role="alert">{error}</p>}
 
-            <button type="submit" className="btn-primary">
-              Registrarse
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? (
+                <>
+                  <i className="fa-solid fa-spinner fa-spin" /> Registrando...
+                </>
+              ) : (
+                'Registrarse'
+              )}
             </button>
           </form>
 
@@ -143,7 +174,7 @@ export default function Register({ onNavigate }) {
               href="#login"
               onClick={(e) => {
                 e.preventDefault()
-                if (onNavigate) onNavigate('login')
+                navigate('/login')
               }}
             >
               Iniciar Sesión
@@ -155,10 +186,10 @@ export default function Register({ onNavigate }) {
           </div>
 
           <div className="social-row">
-            <button type="button" className="btn-social" onClick={handleGoogle}>
+            <button type="button" className="btn-social" onClick={handleGoogle} disabled={loading}>
               <i className="fa-brands fa-google" /> Google
             </button>
-            <button type="button" className="btn-social" onClick={handleApple}>
+            <button type="button" className="btn-social" onClick={handleApple} disabled={loading}>
               <i className="fa-brands fa-apple" /> Apple
             </button>
           </div>

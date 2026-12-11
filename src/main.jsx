@@ -5,6 +5,7 @@ import '@fortawesome/fontawesome-free/css/solid.min.css'
 import '@fortawesome/fontawesome-free/css/brands.min.css'
 import './index.css'
 import App from './App.jsx'
+import { ensureDemoUser } from './services/auth.js'
 
 // Apply persisted/preferred theme before render to avoid flash
 try {
@@ -22,6 +23,8 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {})
   })
 }
+
+ensureDemoUser().catch(() => {})
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

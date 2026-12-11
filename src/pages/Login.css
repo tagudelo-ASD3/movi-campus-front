@@ -1,173 +1,114 @@
+/* ---------- Base / mobile ---------- */
 .login-screen {
-  min-height: 100svh;
+  height: 100svh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  flex-direction: column;
   position: relative;
   overflow: hidden;
-}
-
-.login-screen::before,
-.login-screen::after {
-  content: '';
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.45;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.login-screen::before {
-  width: 420px;
-  height: 420px;
-  background: #60A5FA;
-  top: -120px;
-  left: -120px;
-}
-
-.login-screen::after {
-  width: 360px;
-  height: 360px;
-  background: #818CF8;
-  bottom: -100px;
-  right: -100px;
 }
 
 .login-container {
   width: 100%;
-  max-width: 420px;
-  background: var(--white);
-  min-height: 100svh;
+  background: var(--surface);
   position: relative;
   z-index: 1;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-radius: 0;
-  box-shadow: 0 10px 40px rgba(30, 78, 140, 0.12);
 }
 
-@media (min-width: 520px) {
-  .login-container {
-    min-height: auto;
-    max-height: calc(100svh - 40px);
-    margin: 0;
-    border-radius: 32px;
-    box-shadow: 0 30px 80px rgba(30, 78, 140, 0.18);
-  }
-}
-
+/* Blue header band */
 .hero {
   position: relative;
   height: 200px;
-  background: linear-gradient(180deg, #9EC5F5 0%, #E8F0FA 100%);
-  overflow: visible;
+  background: linear-gradient(180deg, var(--color-primary-700) 0%, var(--color-primary-500) 100%);
+  overflow: hidden;
 }
 
-.hero-illustration {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.brand-card {
+/* Logo overlapping the bottom edge of the blue band */
+.logo-img {
   position: absolute;
   left: 50%;
-  bottom: -26px;
+  bottom: 20px;
   transform: translateX(-50%);
-  background: var(--white);
-  border-radius: 16px;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 10px 28px rgba(30, 78, 140, 0.16);
+  width: 150px;
+  height: auto;
+  filter: drop-shadow(0 10px 28px rgba(30, 78, 140, 0.16));
   z-index: 2;
 }
 
-.brand-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--primary-dark);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-}
-
-.brand-name {
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--primary-dark);
-  letter-spacing: 0.2px;
-}
-
+/* Centered content column */
 .content {
-  padding: 44px 24px 24px;
+  margin-top: 12px;
+  padding: 20px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .content h1 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text);
   text-align: center;
-  margin-top: 4px;
+  margin-bottom: 6px;
 }
 
 .subtitle {
   text-align: center;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.4;
+  max-width: 340px;
 }
 
+/* Form */
 .form {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 4px;
+  gap: 16px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
 }
 
 .field label {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
+  width: 100%;
 }
 
 .input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .input-icon {
   position: absolute;
   left: 14px;
-  color: var(--muted);
+  color: var(--icon-secondary);
   font-size: 15px;
   pointer-events: none;
 }
 
 .input-wrap input {
   width: 100%;
-  padding: 13px 14px 13px 42px;
+  padding: 12px 14px 12px 42px;
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: var(--white);
+  background: var(--surface);
   color: var(--text);
   font-size: 15px;
   outline: none;
@@ -185,7 +126,7 @@
 
 .eye-btn {
   position: absolute;
-  right: 6px;
+  right: 10px;
   background: none;
   border: none;
   color: var(--muted);
@@ -204,12 +145,11 @@
   border: none;
   border-radius: 12px;
   background: var(--primary);
-  color: #fff;
+  color: var(--color-neutral-000);
   font-size: 16px;
   font-weight: 600;
   box-shadow: 0 6px 16px rgba(30, 78, 140, 0.25);
   transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
-  margin-top: 2px;
 }
 
 .btn-primary:hover {
@@ -237,6 +177,7 @@
   gap: 12px;
   color: var(--muted);
   font-size: 13px;
+  width: 100%;
 }
 
 .divider::before,
@@ -251,6 +192,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  width: 100%;
 }
 
 .btn-social {
@@ -261,7 +203,7 @@
   padding: 12px;
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: var(--white);
+  background: var(--surface);
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
@@ -278,7 +220,6 @@
   font-size: 16px;
 }
 
-
 .home-indicator {
   position: absolute;
   bottom: max(8px, env(safe-area-inset-bottom));
@@ -291,59 +232,44 @@
   pointer-events: none;
 }
 
-/* ---------- Desktop adaptation ---------- */
-@media (min-width: 900px) {
+/* ---------- Tablet & Desktop adaptation ---------- */
+@media (min-width: 600px) {
   .login-screen {
-    padding: 40px;
-  }
-
-  .login-container {
-    flex-direction: row;
-    min-height: 640px;
-    max-height: none;
-    max-width: 1120px;
-    border-radius: 28px;
+    padding: 0;
   }
 
   .hero {
-    flex: 1.05;
-    height: auto;
-    min-height: 640px;
-    background: linear-gradient(160deg, #9EC5F5 0%, #60A5FA 45%, #818CF8 100%);
+    height: 260px;
   }
 
-  .hero-illustration {
-    height: 100%;
-  }
-
-  .brand-card {
-    left: 40px;
-    bottom: 40px;
-    transform: none;
+  .logo-img {
+    bottom: 20px;
+    width: 180px;
   }
 
   .content {
-    flex: 1;
-    padding: 64px 72px;
-    justify-content: center;
-    gap: 22px;
+    margin-top: 16px;
+    padding: 32px 24px;
+    max-width: 480px;
+    gap: 14px;
   }
 
   .content h1 {
-    font-size: 30px;
-    text-align: left;
-    margin-top: 0;
+    font-size: 24px;
   }
 
   .subtitle {
-    text-align: left;
-    font-size: 15px;
-    max-width: 360px;
+    font-size: 14px;
+    max-width: 400px;
   }
 
   .form {
-    max-width: 400px;
-    gap: 16px;
+    gap: 18px;
+  }
+
+  .btn-primary {
+    padding: 16px;
+    font-size: 17px;
   }
 
   .home-indicator {

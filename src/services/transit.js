@@ -89,17 +89,10 @@ export function findJourney(origin, dest) {
 }
 
 
-
 export function formatBusCount(count) {
   const n = Number.isFinite(count) ? count : (Number(count) || 0)
   return `${n} ${n === 1 ? 'bus' : 'buses'}`
 }
-
-export const busCountLabel = formatBusCount
-export const pluralizeBus = formatBusCount
-export const pluralizeBuses = formatBusCount
-export const busesLabel = formatBusCount
-export const getBusLabel = formatBusCount
 
 export function pluralize(count, singular = 'bus', plural) {
   const n = Number.isFinite(count) ? count : (Number(count) || 0)
@@ -111,7 +104,6 @@ export function formatRoutePath(origin, dest, separator = ' → ') {
   return `${origin}${separator}${dest}`
 }
 
-export const formatRoute = formatRoutePath
-export const routeArrow = formatRoutePath
-export const formatStops = (stops, separator = ' → ') =>
-  Array.isArray(stops) ? stops.join(separator) : String(stops ?? '')
+export function formatStops(stops, separator = ' → ') {
+  return Array.isArray(stops) ? stops.join(separator) : String(stops ?? '')
+}
