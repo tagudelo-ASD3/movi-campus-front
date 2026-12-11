@@ -14,52 +14,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-}
-
-/* Hero illustration for register page */
-.hero {
-  position: relative;
-  height: 220px;
-  overflow: hidden;
-}
-
-.hero-illustration {
-  width: 100%;
-  height: 100%;
-}
-
-.brand-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px 28px;
-  background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-  z-index: 2;
-}
-
-.brand-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary-light);
-  border-radius: 12px;
-  color: var(--primary);
-  font-size: 22px;
-}
-
-.brand-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
+  flex: 1;
 }
 
 /* Centered content column */
@@ -281,28 +236,6 @@
 @media (min-width: 600px) {
   .login-screen {
     padding: 0;
-  }
-
-  .hero {
-    height: 280px;
-  }
-
-  .hero-illustration {
-    height: 100%;
-  }
-
-  .brand-card {
-    padding: 24px 32px;
-  }
-
-  .brand-icon {
-    width: 56px;
-    height: 56px;
-    font-size: 26px;
-  }
-
-  .brand-name {
-    font-size: 24px;
   }
 
   .content {

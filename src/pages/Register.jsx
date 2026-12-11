@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Register.css'
+import logo from '../assets/images/Logo.svg'
 import { GoogleLogin } from '@react-oauth/google'
 import { register, loginWithGoogle, loginWithApple } from '../services/auth.js'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
@@ -64,37 +65,23 @@ export default function Register() {
   return (
     <div className="login-screen">
       <div className="login-container">
-        <header className="hero">
-          <svg className="hero-illustration" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-info-500)" />
-                <stop offset="100%" stopColor="var(--color-primary-050)" />
-              </linearGradient>
-            </defs>
-            <rect width="360" height="210" fill="url(#sky)" />
-          </svg>
-          <div className="brand-card">
-            <div className="brand-icon">
-              <i className="fa-solid fa-route" />
-            </div>
-            <span className="brand-name">MoviCampus</span>
-          </div>
+        <header className="hero hero-register">
+          <img src={logo} alt="MoviCampus" className="logo-img" />
         </header>
 
         <main className="content">
-          <h1>Crear cuenta</h1>
-          <p className="subtitle">Regístrate para encontrar la mejor ruta</p>
+          <h1>¡Crea tu cuenta!</h1>
+          <p className="subtitle">Únete y encuentra la mejor ruta para ir o volver de la universidad</p>
 
           <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="field">
-              <label htmlFor="name">Nombre</label>
+              <label htmlFor="name">Nombre completo</label>
               <div className="input-wrap">
                 <i className="fa-regular fa-user input-icon" />
                 <input
                   id="name"
                   type="text"
-                  placeholder="Tu nombre"
+                  placeholder="Ej. Pedro Pérez"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
@@ -105,13 +92,13 @@ export default function Register() {
             </div>
 
             <div className="field">
-              <label htmlFor="email">Correo Universitario</label>
+              <label htmlFor="email">Correo universitario</label>
               <div className="input-wrap">
                 <i className="fa-regular fa-envelope input-icon" />
                 <input
                   id="email"
                   type="email"
-                  placeholder="ejemplo@universidad.edu"
+                  placeholder="ejemplo@ibero.edu.co"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -174,16 +161,16 @@ export default function Register() {
             <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin" /> Registrando...
+                  <i className="fa-solid fa-spinner fa-spin" /> Creando cuenta...
                 </>
               ) : (
-                'Registrarse'
+                'Crear cuenta'
               )}
             </button>
           </form>
 
           <p className="register-text">
-            ¿Ya tienes cuenta?{' '}
+            ¿Ya tienes una cuenta?{' '}
             <a
               href="#login"
               onClick={(e) => {
@@ -191,7 +178,7 @@ export default function Register() {
                 navigate('/login')
               }}
             >
-              Iniciar Sesión
+              Iniciar sesión
             </a>
           </p>
 
