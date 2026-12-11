@@ -5,6 +5,12 @@ import logo from '../assets/images/Logo.svg'
 import { login, loginWithGoogle, loginWithApple } from '../services/auth.js'
 import { GoogleLogin } from '@react-oauth/google'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import { useSlowRequest } from '../hooks/useSlowRequest.js'
+import { isGoogleConfigured } from '../services/google.js'
+import { isAppleConfigured } from '../services/apple.js'
+
+const googleEnabled = isGoogleConfigured()
+const appleEnabled = isAppleConfigured()
 
 export default function Login() {
   const navigate = useNavigate()
@@ -13,10 +19,15 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const slow = useSlowRequest(loading)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    if (!email.trim() || !password) {
+      setError('Ingresa tu correo y tu contraseña')
+      return
+    }
     setLoading(true)
     try {
       await login({ email, password })
@@ -35,8 +46,7 @@ export default function Login() {
       await loginWithGoogle(credentialResponse.credential)
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      console.error('Error iniciando sesión con Google:', err)
-      setError('No se pudo iniciar sesión con Google')
+      setError(err?.message || 'No se pudo iniciar sesión con Google')
     } finally {
       setLoading(false)
     }
@@ -65,7 +75,7 @@ export default function Login() {
           <h1>¡Te damos la bienvenida!</h1>
           <p className="subtitle">Encuentra la mejor ruta para ir a la Universidad</p>
 
-          <form className="form" onSubmit={handleSubmit}>
+          <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="email">Correo universitario</label>
               <div className="input-wrap">
@@ -108,6 +118,11 @@ export default function Login() {
             </div>
 
             {error && <p className="register-error" role="alert">{error}</p>}
+            {slow && (
+              <p className="slow-hint" role="status">
+                <i className="fa-solid fa-hourglass-half" /> El servidor se está activando, puede tardar hasta un minuto.
+              </p>
+            )}
 
             <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? (
@@ -133,30 +148,34 @@ export default function Login() {
             </a>
           </p>
 
-          <div className="divider">
-            <span>o continuar con</span>
-          </div>
+          {(googleEnabled || appleEnabled) && (
+            <>
+              <div className="divider">
+                <span>o continuar con</span>
+              </div>
 
-          <div className="social-row">
-            <ErrorBoundary>
-              <GoogleLogin
-                clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
-                onSuccess={handleGoogleSuccess}
-                onError={() => {
-                  console.error('El usuario canceló el inicio de sesión con Google')
-                }}
-                disabled={loading}
-              />
-            </ErrorBoundary>
-            <button
-              type="button"
-              className="btn-social"
-              onClick={handleAppleLogin}
-              disabled={loading}
-            >
-              <i className="fa-brands fa-apple" /> Apple
-            </button>
-          </div>
+              <div className="social-row">
+                {googleEnabled && (
+                  <ErrorBoundary>
+                    <GoogleLogin
+                      onSuccess={handleGoogleSuccess}
+                      onError={() => setError('No se pudo iniciar sesión con Google')}
+                    />
+                  </ErrorBoundary>
+                )}
+                {appleEnabled && (
+                  <button
+                    type="button"
+                    className="btn-social"
+                    onClick={handleAppleLogin}
+                    disabled={loading}
+                  >
+                    <i className="fa-brands fa-apple" /> Apple
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </main>
 
         <div className="home-indicator" aria-hidden="true" />

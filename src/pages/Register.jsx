@@ -4,6 +4,12 @@ import './Register.css'
 import { GoogleLogin } from '@react-oauth/google'
 import { register, loginWithGoogle, loginWithApple } from '../services/auth.js'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import { useSlowRequest } from '../hooks/useSlowRequest.js'
+import { isGoogleConfigured } from '../services/google.js'
+import { isAppleConfigured } from '../services/apple.js'
+
+const googleEnabled = isGoogleConfigured()
+const appleEnabled = isAppleConfigured()
 
 export default function Register() {
   const navigate = useNavigate()
@@ -14,6 +20,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const slow = useSlowRequest(loading)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -35,8 +42,8 @@ export default function Register() {
     try {
       await loginWithGoogle(credentialResponse.credential)
       navigate('/dashboard', { replace: true })
-    } catch {
-      setError('No se pudo registrar con Google')
+    } catch (err) {
+      setError(err?.message || 'No se pudo registrar con Google')
     } finally {
       setLoading(false)
     }
@@ -79,7 +86,7 @@ export default function Register() {
           <h1>Crear cuenta</h1>
           <p className="subtitle">Regístrate para encontrar la mejor ruta</p>
 
-          <form className="form" onSubmit={handleSubmit}>
+          <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="name">Nombre</label>
               <div className="input-wrap">
@@ -158,6 +165,11 @@ export default function Register() {
             </div>
 
             {error && <p className="register-error" role="alert">{error}</p>}
+            {slow && (
+              <p className="slow-hint" role="status">
+                <i className="fa-solid fa-hourglass-half" /> El servidor se está activando, puede tardar hasta un minuto.
+              </p>
+            )}
 
             <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? (
@@ -183,22 +195,30 @@ export default function Register() {
             </a>
           </p>
 
-          <div className="divider">
-            <span>o continuar con</span>
-          </div>
+          {(googleEnabled || appleEnabled) && (
+            <>
+              <div className="divider">
+                <span>o continuar con</span>
+              </div>
 
-          <div className="social-row">
-            <ErrorBoundary>
-              <GoogleLogin
-                onSuccess={handleGoogle}
-                onError={() => setError('No se pudo registrar con Google')}
-                text="signup_with"
-              />
-            </ErrorBoundary>
-            <button type="button" className="btn-social" onClick={handleApple} disabled={loading}>
-              <i className="fa-brands fa-apple" /> Apple
-            </button>
-          </div>
+              <div className="social-row">
+                {googleEnabled && (
+                  <ErrorBoundary>
+                    <GoogleLogin
+                      onSuccess={handleGoogle}
+                      onError={() => setError('No se pudo registrar con Google')}
+                      text="signup_with"
+                    />
+                  </ErrorBoundary>
+                )}
+                {appleEnabled && (
+                  <button type="button" className="btn-social" onClick={handleApple} disabled={loading}>
+                    <i className="fa-brands fa-apple" /> Apple
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </main>
 
         <div className="home-indicator" aria-hidden="true" />

@@ -1,10 +1,10 @@
 /* ---------- Base / mobile ---------- */
 .login-screen {
-  height: 100svh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .login-container {
@@ -201,6 +201,15 @@
   color: var(--color-error-700);
   background: var(--color-error-bg);
   border: 1px solid var(--color-error-500);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.slow-hint {
+  color: var(--primary);
+  background: var(--primary-soft);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 13px;
