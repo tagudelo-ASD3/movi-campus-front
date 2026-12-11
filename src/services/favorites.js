@@ -1,72 +1,46 @@
-const FAVORITES_KEY = 'movicampus_favorites'
+import { apiRequest } from './api.js'
+import { findStop } from './transit.js'
 
-function storage() {
-  try { return typeof localStorage !== 'undefined' ? localStorage : null } catch { return null }
-}
+export const FAVORITES_EVENT = 'favorites-updated'
 
-function read(key, fallback) {
-  const s = storage()
-  if (!s) return fallback
-  try {
-    const raw = s.getItem(key)
-    return raw ? JSON.parse(raw) : fallback
-  } catch {
-    return fallback
+export function toSavedTrip(item) {
+  return {
+    id: item.id,
+    origin: item.origin.name,
+    dest: item.destination.name,
+    originId: item.origin.id,
+    destId: item.destination.id,
+    savedAt: item.saved_at,
   }
 }
 
-function write(key, value) {
-  const s = storage()
-  if (!s) return
-  try { s.setItem(key, JSON.stringify(value)) } catch {}
+function notifyChange() {
+  window.dispatchEvent(new Event(FAVORITES_EVENT))
 }
 
-let nextId = 4
-
-function makeId() {
-  return nextId++
+export async function listFavorites({ signal } = {}) {
+  const items = await apiRequest('/favorites', { auth: true, signal })
+  return items.map(toSavedTrip)
 }
 
-export function getFavorites() {
-  const stored = read(FAVORITES_KEY, null)
-  if (stored && Array.isArray(stored) && stored.length > 0) {
-    const maxId = Math.max(...stored.map((f) => f.id || 0), 0)
-    nextId = maxId + 1
-    return stored
-  }
-  const defaults = [
-    { id: 1, badge: 'Directo', origin: 'Parada Portal Norte', dest: 'Parada Calle 100', stops: 8, bus: 'Bus en 2 min', distance: '2,4 km', duration: '12 min' },
-    { id: 2, badge: 'Directo', origin: 'Parada Usaquén Centro', dest: 'Parada Toberín', stops: 4, bus: 'Bus en 4 min', distance: '1,8 km', duration: '8 min' },
-    { id: 3, badge: 'Directo', origin: 'Parada Rosales', dest: 'Parada Alcalá', stops: 6, bus: 'Bus en 3 min', distance: '3,2 km', duration: '15 min' },
-  ]
-  write(FAVORITES_KEY, defaults)
-  nextId = 4
-  return defaults
+export async function addFavorite(origin, dest) {
+  const from = findStop(origin)
+  const to = findStop(dest)
+  if (!from || !to) throw new Error('Elige un origen y un destino de la lista')
+  const item = await apiRequest('/favorites', {
+    method: 'POST',
+    auth: true,
+    body: { origin_id: from.id, destination_id: to.id },
+  })
+  notifyChange()
+  return toSavedTrip(item)
 }
 
-export function saveFavorites(favorites) {
-  write(FAVORITES_KEY, Array.isArray(favorites) ? favorites : [])
-  return favorites
+export async function removeFavorite(id) {
+  await apiRequest(`/favorites/${id}`, { method: 'DELETE', auth: true })
+  notifyChange()
 }
 
-export function addFavorite(favorite) {
-  const favorites = getFavorites()
-  const exists = favorites.some((f) => f.origin === favorite.origin && f.dest === favorite.dest)
-  if (exists) return favorites
-  const newFav = { id: makeId(), ...favorite }
-  const updated = [...favorites, newFav]
-  saveFavorites(updated)
-  return updated
-}
-
-export function removeFavorite(id) {
-  const favorites = getFavorites()
-  const updated = favorites.filter((f) => f.id !== id)
-  saveFavorites(updated)
-  return updated
-}
-
-export function isFavorite(origin, dest) {
-  const favorites = getFavorites()
-  return favorites.some((f) => f.origin === origin && f.dest === dest)
+export function findFavorite(favorites, origin, dest) {
+  return favorites.find((f) => f.origin === origin && f.dest === dest) || null
 }

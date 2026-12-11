@@ -1,13 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Dashboard.css'
-import dashboardData from '../Data/dashboard.json'
 import { getSession } from '../services/auth.js'
 import { getStops } from '../services/transit.js'
-import { getFavorites } from '../services/favorites.js'
+import { useFavorites } from '../hooks/useFavorites.js'
+import { useRecents } from '../hooks/useRecents.js'
 import FavCard from '../components/FavCard.jsx'
-
-const recents = dashboardData.recents
+import RecentCard from '../components/RecentCard.jsx'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -16,19 +15,8 @@ export default function Dashboard() {
   const user = sessionUser || { name: 'Usuario', photo: null }
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const [favorites, setFavorites] = useState(() => getFavorites())
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setFavorites(getFavorites())
-    }
-    window.addEventListener('storage', handleStorageChange)
-    window.addEventListener('favorites-updated', handleStorageChange)
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-      window.removeEventListener('favorites-updated', handleStorageChange)
-    }
-  }, [])
+  const { favorites, loading: favoritesLoading, error: favoritesError } = useFavorites()
+  const { recents, loading: recentsLoading, error: recentsError } = useRecents()
 
   const suggestions = query.trim()
     ? stops.filter((s) => `${s.name} ${(s.routes || [s.route]).join(' ')}`.toLowerCase().includes(query.toLowerCase()))
@@ -41,10 +29,6 @@ export default function Dashboard() {
   const handleFavoritesNavigate = (e) => {
     e.preventDefault()
     navigate('/favorites')
-  }
-
-  const handleRecentClick = (origin, dest) => {
-    navigate('/search', { state: { origin, dest }, replace: true })
   }
 
   return (
@@ -107,7 +91,7 @@ export default function Dashboard() {
 
         <section className="section">
           <div className="section-head">
-            <h2>Rutas Favoritas</h2>
+            <h2>Rutas favoritas</h2>
             <a
               href="#ver-todo"
               className="see-all"
@@ -116,45 +100,38 @@ export default function Dashboard() {
               Ver todo
             </a>
           </div>
-          <div className="fav-scroll">
-            {favorites.map((f) => (
-              <FavCard key={f.id} f={f} onNavigate={handleSearchNavigate} />
-            ))}
-          </div>
+          {favoritesLoading ? (
+            <p className="dash-empty">Cargando tus favoritos…</p>
+          ) : favoritesError ? (
+            <p className="dash-empty">{favoritesError}</p>
+          ) : favorites.length === 0 ? (
+            <p className="dash-empty">Aún no tienes favoritos. Busca una ruta y toca el corazón para guardarla.</p>
+          ) : (
+            <div className="fav-scroll">
+              {favorites.map((f) => (
+                <FavCard key={f.id} f={f} onNavigate={handleSearchNavigate} />
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="section">
           <div className="section-head">
-            <h2>Últimas Rutas</h2>
+            <h2>Últimas rutas</h2>
           </div>
-          <div className="recent-list">
-            {recents.map((r) => (
-              <article
-                className="recent-card"
-                key={r.id}
-                style={{ cursor: 'pointer' }}
-                onClick={() => handleRecentClick(r.origin || '', r.dest || '')}
-              >
-                <div className="recent-icon">
-                  <i className="fa-solid fa-route" />
-                </div>
-                <div className="recent-body">
-                  <div className="recent-route">
-                    <span>{r.origin}</span>
-                    <span>{'>'}</span>
-                    <span>{r.dest}</span>
-                  </div>
-                  <div className="recent-meta">
-                    <span>{r.stops} paradas</span>
-                    <span>•</span>
-                    <span>{r.distance}</span>
-                    <span>•</span>
-                    <span>{r.duration}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          {recentsLoading ? (
+            <p className="dash-empty">Cargando tus últimas rutas…</p>
+          ) : recentsError ? (
+            <p className="dash-empty">{recentsError}</p>
+          ) : recents.length === 0 ? (
+            <p className="dash-empty">Aquí aparecerán las rutas que busques.</p>
+          ) : (
+            <div className="recent-list">
+              {recents.map((r) => (
+                <RecentCard key={r.id} trip={r} onNavigate={handleSearchNavigate} />
+              ))}
+            </div>
+          )}
         </section>
       </div>
 

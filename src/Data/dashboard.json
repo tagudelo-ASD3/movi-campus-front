@@ -1,7 +1,0 @@
-{
-  "recents": [
-    { "id": 1, "origin": "Parada Portal Norte", "dest": "Parada Calle 100", "stops": 8, "distance": "1,2 km", "duration": "6 min" },
-    { "id": 2, "origin": "Parada Usaquén Centro", "dest": "Parada Toberín", "stops": 4, "distance": "1,8 km", "duration": "8 min" },
-    { "id": 3, "origin": "Parada Rosales", "dest": "Parada Alcalá", "stops": 6, "distance": "3,2 km", "duration": "15 min" }
-  ]
-}

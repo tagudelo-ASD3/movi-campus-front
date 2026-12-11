@@ -8,6 +8,7 @@ import Search from './pages/Search.jsx'
 import Favorites from './pages/Favorites.jsx'
 import Profile from './pages/Profile.jsx'
 import RoutesPage from './pages/Routes.jsx'
+import Navigation from './pages/Navigation.jsx'
 import Layout from './components/Layout.jsx'
 import AppLoader from './components/AppLoader.jsx'
 
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
               <Route path="profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="routes" element={<ProtectedRoute><RoutesPage /></ProtectedRoute>} />
+              <Route path="navigation" element={<ProtectedRoute><Navigation /></ProtectedRoute>} />
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
