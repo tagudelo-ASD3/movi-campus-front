@@ -1,10 +1,10 @@
 /* ---------- Base / mobile ---------- */
 .login-screen {
-  height: 100svh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .login-container {
