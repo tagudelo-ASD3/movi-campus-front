@@ -23,7 +23,7 @@
   align-items: center;
   gap: 6px;
   background: var(--color-success-bg);
-  color: var(--color-success-500);
+  color: var(--color-success-700);
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
@@ -69,4 +69,8 @@
 .heart-icon {
   width: 18px;
   height: 18px;
+}
+
+html[data-theme="dark"] .distance-badge {
+  color: var(--color-neutral-000);
 }

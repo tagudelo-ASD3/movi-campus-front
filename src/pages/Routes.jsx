@@ -56,13 +56,12 @@ export default function Routes() {
               <button
                 type="button"
                 key={r.id || r.name}
-                className={`stop-card ${selectedIndex === i ? 'active' : ''}`}
+                className={`stop-card ${selectedIndex === i ? 'active selected' : ''}`}
                 onClick={() => setSelectedIndex(i)}
                 style={{
                   width: '100%',
                   textAlign: 'left',
                   cursor: 'pointer',
-                  background: selectedIndex === i ? 'var(--primary-soft)' : undefined,
                 }}
               >
                 <div className="stop-icon active">

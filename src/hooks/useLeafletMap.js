@@ -15,6 +15,7 @@ export function useLeafletMap(mapRef) {
   useEffect(() => {
     cancelledRef.current = false
     let initTimer
+    let resizeTimer
 
     const init = () => {
       if (cancelledRef.current || !window.L || !mapRef.current || mapInstance.current) return false
@@ -31,18 +32,20 @@ export function useLeafletMap(mapRef) {
       mapInstance.current = map
       setMapReady(true)
       setMapError(null)
-      setTimeout(() => map.invalidateSize(), 100)
+      resizeTimer = setTimeout(() => map.invalidateSize(), 100)
       return true
     }
 
-    if (init()) return
-    initTimer = setInterval(() => {
-      if (init()) clearInterval(initTimer)
-    }, 100)
+    if (!init()) {
+      initTimer = setInterval(() => {
+        if (init()) clearInterval(initTimer)
+      }, 100)
+    }
 
     return () => {
       cancelledRef.current = true
       clearInterval(initTimer)
+      clearTimeout(resizeTimer)
       if (mapInstance.current) {
         mapInstance.current.remove()
         mapInstance.current = null

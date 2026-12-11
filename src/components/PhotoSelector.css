@@ -153,3 +153,7 @@
   color: var(--primary);
   font-size: 12px;
 }
+
+html[data-theme="dark"] .photo-selector-initials {
+  color: var(--color-primary-050);
+}
