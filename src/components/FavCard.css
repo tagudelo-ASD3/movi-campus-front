@@ -35,8 +35,12 @@
   font-size: 12px;
 }
 
-.name {
-  font-size: 16px;
+.fav-card {
+  cursor: pointer;
+}
+
+.fav-stop {
+  font-size: 15px;
   font-weight: 500;
   color: var(--text);
   white-space: nowrap;
@@ -44,6 +48,12 @@
   text-overflow: ellipsis;
   max-width: 100%;
   display: block;
+  margin-top: 8px;
+}
+
+.fav-dest {
+  font-weight: 700;
+  margin-top: 0;
 }
 
 .route-arrow {

@@ -1,48 +1,44 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Favorites.css'
-import { getSession } from '../services/auth.js'
-import { getFavorites, removeFavorite } from '../services/favorites.js'
+import { useFavorites } from '../hooks/useFavorites.js'
 import FavCard from '../components/FavCard.jsx'
 
 export default function Favorites() {
   const navigate = useNavigate()
-  getSession()
-  const [favorites, setFavorites] = useState(() => getFavorites())
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setFavorites(getFavorites())
-    }
-    window.addEventListener('storage', handleStorageChange)
-    window.addEventListener('favorites-updated', handleStorageChange)
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-      window.removeEventListener('favorites-updated', handleStorageChange)
-    }
-  }, [])
+  const { favorites, loading, error, remove } = useFavorites()
+  const [removeError, setRemoveError] = useState(null)
 
   const handleRemove = (id) => {
-    removeFavorite(id)
-    setFavorites(getFavorites())
-    window.dispatchEvent(new Event('favorites-updated'))
+    setRemoveError(null)
+    remove(id).catch((e) => setRemoveError(e?.message || 'No se pudo quitar el favorito'))
   }
 
   const handleNavigate = (origin, dest) => {
     navigate('/search', { state: { origin, dest }, replace: true })
   }
 
+  const count = favorites.length
+
   return (
     <div className="fav-screen">
       <header className="fav-header">
-        <h1 className="fav-title">Mis Favoritos</h1>
-        <span className="count-badge">{favorites.length} RUTAS</span>
+        <h1 className="fav-title">Mis favoritos</h1>
+        {!loading && !error && (
+          <span className="count-badge">{count} {count === 1 ? 'RUTA' : 'RUTAS'}</span>
+        )}
       </header>
 
+      {removeError && <p className="fav-message fav-error" role="alert">{removeError}</p>}
+
       <div className="fav-list">
-        {favorites.length === 0 ? (
-          <p className="search-empty" style={{ textAlign: 'center', padding: '24px' }}>
-            No tienes rutas favoritas aún
+        {loading ? (
+          <p className="fav-message">Cargando tus favoritos…</p>
+        ) : error ? (
+          <p className="fav-message fav-error" role="alert">{error}</p>
+        ) : count === 0 ? (
+          <p className="fav-message">
+            Aún no tienes rutas favoritas. Busca una ruta y toca el corazón para guardarla aquí.
           </p>
         ) : (
           favorites.map((f) => (

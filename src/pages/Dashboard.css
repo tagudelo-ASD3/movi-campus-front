@@ -225,77 +225,18 @@
 
 /* ---------- Últimas Rutas ---------- */
 .recent-list {
-  grid-template-columns: 1fr;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.recent-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
+.dash-empty {
+  padding: 14px;
+  border: 1.5px dashed var(--border);
   border-radius: 16px;
-  min-width: 0;
-}
-
-.recent-icon {
-  width: 44px;
-  height: 44px;
-  background: var(--primary-soft);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.recent-icon i {
-  font-size: 20px;
-  color: var(--primary);
-}
-
-html[data-theme="dark"] .recent-icon {
-  background: var(--color-primary-500);
-}
-
-html[data-theme="dark"] .recent-icon i {
-  color: var(--color-neutral-000);
-}
-
-.recent-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.recent-route {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.recent-route > span:first-child {
-  flex: 1;
-}
-
-.recent-meta {
-  font-size: 14px;
-  font-weight: 500;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 14px;
+  text-align: center;
 }
 
 /* ---------- Tablet & Desktop adaptation ---------- */

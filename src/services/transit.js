@@ -65,18 +65,54 @@ export function findStop(name) {
   return stops.find((s) => s.name === name) || null
 }
 
+export function toJourney(option, knownRoutes = routes) {
+  const route = knownRoutes.find((r) => r.id === option.route_id)
+  if (!route) return null
+  return {
+    route,
+    stopsCount: option.stops_count,
+    distanceKm: option.distance_km,
+    durationMinutes: option.duration_minutes,
+    steps: option.steps.map((s) => ({ id: s.id, name: s.name, lat: s.latitude, lon: s.longitude })),
+    nextBusMinutes: option.bus?.eta_minutes ?? null,
+    buses: route.bus ? [route.bus] : [],
+  }
+}
+
 export async function planTrip(origin, dest, { signal } = {}) {
   const from = findStop(origin)
   const to = findStop(dest)
   if (!from || !to || from.id === to.id) return []
   const options = await apiRequest(`/trips/plan?origin_id=${from.id}&destination_id=${to.id}`, { signal })
-  return options
-    .map((option) => {
-      const route = routes.find((r) => r.id === option.route_id)
-      if (!route) return null
-      return { route, stopsCount: option.stops_count, buses: route.bus ? [route.bus] : [] }
-    })
-    .filter(Boolean)
+  return options.map((option) => toJourney(option)).filter(Boolean)
+}
+
+const summaries = new Map()
+
+export function summarizeTrip(origin, dest) {
+  const key = `${origin}|${dest}`
+  if (!summaries.has(key)) {
+    const pending = planTrip(origin, dest)
+      .then((journeys) => journeys[0] || null)
+      .catch(() => {
+        summaries.delete(key)
+        return null
+      })
+    summaries.set(key, pending)
+  }
+  return summaries.get(key)
+}
+
+export function formatKm(km) {
+  return `${Number(km || 0).toLocaleString('es-CO', { maximumFractionDigits: 1 })} km`
+}
+
+export function formatMinutes(minutes) {
+  if (minutes == null) return ''
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest ? `${hours} h ${rest} min` : `${hours} h`
 }
 
 export function routeStopsCount(route, origin, dest) {

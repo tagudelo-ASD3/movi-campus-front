@@ -1,14 +1,24 @@
 import { useState, useEffect, useRef } from 'react'
-import { useSearchParams, useLocation } from 'react-router-dom'
+import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import './Search.css'
 import { getStops, planTrip } from '../services/transit.js'
 import { getSession } from '../services/auth.js'
+import { recordRecent } from '../services/recents.js'
+import { findFavorite } from '../services/favorites.js'
+import { useFavorites } from '../hooks/useFavorites.js'
 import RouteMap from '../components/RouteMap.jsx'
+import JourneyCard from '../components/JourneyCard.jsx'
+import UberCard from '../components/UberCard.jsx'
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
+  const navigate = useNavigate()
   getSession()
+  const { favorites, toggle: toggleFavorite } = useFavorites()
+  const [favoriteBusy, setFavoriteBusy] = useState(false)
+  const [favoriteError, setFavoriteError] = useState(null)
+  const recordedRef = useRef('')
   const stops = getStops()
 
   const stateOrigin = location.state?.origin || ''
@@ -37,8 +47,6 @@ export default function Search() {
     }
   }, [origin, dest])
   const [activeField, setActiveField] = useState(null)
-  const [routeInfo, setRouteInfo] = useState(null)
-  const [routeLoading, setRouteLoading] = useState(false)
   const [routeError, setRouteError] = useState(null)
   const [userPos, setUserPos] = useState(null)
   const [selectedRouteName, setSelectedRouteName] = useState(null)
@@ -107,6 +115,11 @@ export default function Search() {
       .then((journeys) => {
         setMatchingRoutes(journeys)
         setPlanning(false)
+        const key = `${origin}|${dest}`
+        if (journeys.length > 0 && recordedRef.current !== key) {
+          recordedRef.current = key
+          recordRecent(origin, dest).catch(() => {})
+        }
       })
       .catch((e) => {
         if (e?.name === 'AbortError') return
@@ -123,22 +136,29 @@ export default function Search() {
     ? matchingRoutes.find((j) => j.route.name === selectedRouteName) || null
     : (origin && dest ? matchingRoutes[0] || null : null)
 
-  const segmentStops = selectedJourney && origin && dest
-    ? (() => {
-        const arr = selectedJourney.route.stops
-        const i = arr.indexOf(origin)
-        const j = arr.indexOf(dest)
-        if (i !== -1 && j !== -1 && i < j) return arr.slice(i, j + 1)
-        return arr
-      })()
-    : []
-
-  const routeStopsForMap = selectedJourney
-    ? segmentStops.map((name) => stops.find((s) => s.name === name)).filter(Boolean)
-    : []
+  const segmentStops = selectedJourney ? selectedJourney.steps : []
 
   const originStop = stops.find((s) => s.name === origin && s.lat && s.lon)
   const destStop = stops.find((s) => s.name === dest && s.lat && s.lon)
+  const favorite = findFavorite(favorites, origin, dest)
+  const canSave = Boolean(originStop && destStop && origin !== dest)
+
+  const handleToggleFavorite = async () => {
+    setFavoriteBusy(true)
+    setFavoriteError(null)
+    try {
+      await toggleFavorite(origin, dest)
+    } catch (e) {
+      setFavoriteError(e?.message || 'No se pudo actualizar tus favoritos')
+    } finally {
+      setFavoriteBusy(false)
+    }
+  }
+
+  const startTrip = () => {
+    const params = new URLSearchParams({ origin, dest, route: String(selectedJourney.route.id) })
+    navigate(`/navigation?${params.toString()}`)
+  }
 
   useEffect(() => {
     if (matchingRoutes.length === 0) {
@@ -150,17 +170,8 @@ export default function Search() {
     }
   }, [matchingRoutes, selectedRouteName])
 
-  const handleRouteLoad = (info) => {
-    setRouteLoading(false)
-    setRouteError(null)
-    setRouteInfo(info)
-  }
-
-  const handleRouteError = (error) => {
-    setRouteLoading(false)
-    setRouteError(error)
-    setRouteInfo(null)
-  }
+  const handleRouteLoad = () => setRouteError(null)
+  const handleRouteError = (error) => setRouteError(error)
 
   const updateSearchParams = () => {
     const params = new URLSearchParams()
@@ -257,7 +268,23 @@ export default function Search() {
         {origin && dest && (
           <>
             <section className="section">
-              <h2 className="section-title">Rutas disponibles para tu viaje</h2>
+              <div className="results-head">
+                <h2 className="section-title">Rutas disponibles para tu viaje</h2>
+                {canSave && (
+                  <button
+                    type="button"
+                    className={`fav-toggle ${favorite ? 'saved' : ''}`}
+                    aria-pressed={Boolean(favorite)}
+                    aria-label={favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                    title={favorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                    disabled={favoriteBusy}
+                    onClick={handleToggleFavorite}
+                  >
+                    <i className={`fa-${favorite ? 'solid' : 'regular'} fa-heart`} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {favoriteError && <p className="search-empty search-error" role="alert">{favoriteError}</p>}
               {sameStop ? (
                 <p className="search-empty">El origen y el destino no pueden ser la misma parada.</p>
               ) : planning ? (
@@ -268,38 +295,37 @@ export default function Search() {
                 <p className="search-empty">No tenemos una ruta definida para este origen y destino.</p>
               ) : (
                 <div className="stops-list">
-                  {matchingRoutes.map(({ route }) => (
-                    <button
-                      type="button"
-                      key={route.id || route.name}
-                      className={`stop-card ${selectedRouteName === route.name ? 'active' : ''}`}
-                      onClick={() => setSelectedRouteName(route.name)}
-                      style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}
-                    >
-                      <div className="stop-icon active">
-                        <i className="fa-solid fa-route" />
-                      </div>
-                      <div className="stop-body">
-                        <p className="stop-name">{route.name}</p>
-                        <p className="stop-route">Seleccionar esta ruta</p>
-                      </div>
-                    </button>
+                  {matchingRoutes.map((journey, idx) => (
+                    <JourneyCard
+                      key={journey.route.id}
+                      journey={journey}
+                      recommended={idx === 0}
+                      selected={selectedRouteName === journey.route.name}
+                      onSelect={setSelectedRouteName}
+                    />
                   ))}
+                  {selectedJourney && (
+                    <button type="button" className="start-trip-btn" onClick={startTrip}>
+                      <i className="fa-solid fa-location-arrow" aria-hidden="true" /> Iniciar viaje
+                    </button>
+                  )}
                 </div>
               )}
             </section>
+
+            {!sameStop && <UberCard destStop={destStop} />}
 
             {selectedJourney && (
               <section className="section">
                 <h2 className="section-title">Camino de {selectedJourney.route.name}</h2>
                 <div className="stops-list">
-                  {segmentStops.map((stopName, idx) => (
-                    <div className="stop-card" key={`${stopName}-${idx}`}>
+                  {segmentStops.map((step, idx) => (
+                    <div className="stop-card" key={`${step.id}-${idx}`}>
                       <div className={`stop-icon ${idx === 0 || idx === segmentStops.length - 1 ? 'active' : ''}`}>
                         <i className={`fa-solid ${idx === 0 ? 'fa-location-dot' : idx === segmentStops.length - 1 ? 'fa-flag-checkered' : 'fa-circle'}`} />
                       </div>
                       <div className="stop-body">
-                        <p className="stop-name">{stopName}</p>
+                        <p className="stop-name">{step.name}</p>
                         <p className="stop-route">
                           {idx === 0 ? 'Origen' : idx === segmentStops.length - 1 ? 'Destino' : 'Parada intermedia'}
                         </p>
@@ -307,11 +333,10 @@ export default function Search() {
                     </div>
                   ))}
                 </div>
-                <p className="stop-route" style={{ marginTop: 8 }}>
-                  Tenemos esta ruta definida con {selectedJourney.stopsCount} paradas. Te sirven estos buses:{' '}
+                <p className="stop-route route-note">
                   {selectedJourney.buses.length
-                    ? selectedJourney.buses.map((b) => `${b.code} (en ${b.eta})`).join(', ')
-                    : 'sin buses disponibles'}
+                    ? `Te sirve el ${selectedJourney.buses.map((b) => b.code).join(', ')}.`
+                    : 'Esta ruta no tiene bus asignado por ahora.'}
                 </p>
               </section>
             )}
@@ -333,7 +358,7 @@ export default function Search() {
                 key={`${origin}-${dest}`}
                 originStop={originStop}
                 destStop={destStop}
-                routeStops={routeStopsForMap}
+                routeStops={segmentStops}
                 selectedRoute={selectedJourney?.route}
                 userPos={userPos}
                 routeColor={selectedJourney?.route?.color}
@@ -342,17 +367,7 @@ export default function Search() {
               />
             )}
           </div>
-          {(routeLoading || routeInfo || routeError) && (
-            <div className="route-info" style={{ marginTop: 8, fontSize: 13, color: 'var(--color-primary-700)' }}>
-              {routeLoading && <span>Calculando ruta…</span>}
-              {routeError && <span style={{ color: 'var(--color-error-700)' }}>{routeError}</span>}
-              {routeInfo && !routeLoading && (
-                <span>
-                  Ruta: {(routeInfo.distance / 1000).toFixed(2)} km · {Math.round(routeInfo.duration / 60)} min
-                </span>
-              )}
-            </div>
-          )}
+          {routeError && <p className="search-empty search-error" role="alert">{routeError}</p>}
         </section>
       </div>
 

@@ -183,3 +183,18 @@ html[data-theme="dark"] .count-badge {
   background: var(--color-primary-700);
   color: var(--color-neutral-000);
 }
+
+.fav-message {
+  padding: 24px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.fav-error {
+  color: var(--color-error-700);
+}
+
+html[data-theme="dark"] .fav-error {
+  color: var(--color-error-surface-text);
+}
