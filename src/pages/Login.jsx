@@ -144,7 +144,7 @@ export default function Login() {
                 navigate('/register')
               }}
             >
-              Regístrase
+              Registrarse
             </a>
           </p>
 
